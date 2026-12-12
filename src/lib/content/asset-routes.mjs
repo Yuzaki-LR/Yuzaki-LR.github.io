@@ -33,3 +33,9 @@ export function listStaticAssetRoutes(repository) {
   }
   return [...records.values()];
 }
+
+export function toResponsiveAssetHref({ slug, relativeSource, base = '/', width }) {
+  if (![480, 960, 1600].includes(width)) throw new Error('image preview width is invalid');
+  toPublicAssetHref({ kind: 'project', slug, relativeSource, base });
+  return `${normalBase(base)}/assets/projects/${slug}/preview/${width}/${assetStem(relativeSource)}.webp`;
+}

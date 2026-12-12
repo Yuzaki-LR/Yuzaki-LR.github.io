@@ -1,0 +1,11 @@
+---
+import AcademicPage from '../../components/AcademicPage.astro';
+import { loadProjects } from '../../lib/content/repository.mjs';
+
+export async function getStaticPaths() {
+  const projects = await loadProjects();
+  return [undefined, 'research', 'projects', ...projects.map(({slug}) => 'projects/' + slug)]
+    .map(path => ({ params: { path } }));
+}
+---
+<AcademicPage path={Astro.params.path} chinese />

@@ -1,9 +1,40 @@
 ---
-interface Props { profile: { name: string; degree: string | null }; }
-const { profile } = Astro.props;
+interface Props { chinese: boolean; profile: { name: string; degree: string | null; email: string | null }; base: string }
+import { zh } from '../lib/content/locale.mjs';
+const { profile, base, chinese } = Astro.props;
+const updated = new Date();
 ---
-
-<footer class="site-footer">
-  <span>&copy; {new Date().getFullYear()} {profile.name}</span>
-  {profile.degree && <span>{profile.degree}</span>}
+<footer class="mountain-footer">
+  <div class="mountain-stage">
+    <picture>
+      <img class="mountain-img" data-folder={`${base}images/experience/`} src={`${base}images/experience/footer-whale.webp`} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+    </picture>
+    <div class="mountain-content">
+      <h2>{chinese ? '继续探索' : 'Keep Exploring'}</h2>
+      <p class="mountain-sub">{profile.name}{profile.degree && ' · ' + (chinese ? zh(profile.degree) : profile.degree)}</p>
+      <div class="mountain-actions">
+        {profile.email && <a class="mountain-cta" href={'mailto:' + profile.email}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+          {chinese ? '邮件联系' : 'Get in Touch'}
+        </a>}
+        <a class="mountain-cta" href={base + (chinese ? 'zh/' : '') + 'projects/'}>{chinese ? '浏览项目' : 'Explore Projects'} <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="mountain-footnote">
+        <span>© {updated.getUTCFullYear()} {profile.name}</span>
+        <span class="mountain-updated">{chinese ? '更新于' : 'Last updated'} <time datetime={updated.toISOString().slice(0,10)}>{updated.toLocaleDateString(chinese ? 'zh-CN' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })}</time></span>
+        <span class="mountain-template"><a href="https://github.com/Yuzaki-LR/Yuzaki-LR.github.io">{chinese ? '本站源码' : 'Source'}</a> · {chinese ? '模板作者' : 'Template by'} <a href="https://github.com/w-r-s/w-r-s.github.io">Rongsheng Wang</a></span>
+      </p>
+    </div>
+  </div>
 </footer>
+<script>
+  const landscape = document.querySelector<HTMLImageElement>('.mountain-img');
+  if (landscape?.dataset.folder) {
+    const choices = ['footer-whale', 'footer-coast', 'footer-fjord', 'background-1440'];
+    try {
+      const current = Number(sessionStorage.getItem('yw-landscape') ?? 0) % choices.length;
+      landscape.src = landscape.dataset.folder + choices[current] + '.webp';
+      sessionStorage.setItem('yw-landscape', String(current + 1));
+    } catch {}
+  }
+</script>

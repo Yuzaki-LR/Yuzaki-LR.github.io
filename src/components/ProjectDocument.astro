@@ -1,11 +1,11 @@
 ---
 import ContentBlocks from './ContentBlocks.astro';
 
-interface Block { id: string; type: string; hidden: boolean; markdown?: string; raw?: string }
+interface Block { id: string; type: string; hidden: boolean; markdown?: string; raw?: string; width?: number; align?: 'left' | 'center' | 'right'; fontSize?: number }
 interface Section { kind: 'standard' | 'contribution'; hidden: boolean; title: string; blocks: Block[] }
-interface Project { slug: string; frontmatter: { category: string; title: string; summary: string; role: string; methods: string[] }; sections: Section[] }
-interface Props { project: Project; base?: string }
-const { project, base = '/' } = Astro.props;
+interface Project { slug: string; frontmatter: { category: string; title: string; summary: string; role: string; methods: string[]; download?: { url: string; label: string; version: string; instructions: string } }; sections: Section[] }
+interface Props { chinese: boolean; project: Project; base?: string }
+const { chinese, project, base = '/' } = Astro.props;
 const data = project.frontmatter;
 const sections = project.sections.filter((section) => !section.hidden && section.blocks.some((block) => !block.hidden));
 ---
@@ -14,11 +14,12 @@ const sections = project.sections.filter((section) => !section.hidden && section
 <h1>{data.title}</h1>
 <p class="lead">{data.summary}</p>
 <dl class="project-summary">
-  <div><dt>Role</dt><dd>{data.role}</dd></div>
-  <div><dt>Methods and tools</dt><dd>{data.methods.join(' · ')}</dd></div>
+  <div><dt>{chinese ? '我的职责' : 'Role'}</dt><dd>{data.role}</dd></div>
+  <div><dt>{chinese ? '方法与工具' : 'Methods and tools'}</dt><dd>{data.methods.join(' · ')}</dd></div>
 </dl>
-{sections.map((section) => (
-  <section class:list={['project-section', { 'contribution-section': section.kind === 'contribution' }]}>
+{data.download?.url && <aside class="project-download"><a class="download-button" href={data.download.url} target="_blank" rel="noopener noreferrer">{data.download.label}</a>{data.download.version && <p>{chinese ? '版本' : 'Version'} {data.download.version}</p>}{data.download.instructions && <p class="download-instructions">{data.download.instructions}</p>}</aside>}
+{sections.map((section, index) => (
+  <section id={'section-' + (index + 1)} class:list={['project-section', { 'contribution-section': section.kind === 'contribution' }]}>
     <h2>{section.title}</h2>
     <ContentBlocks blocks={section.blocks} projectSlug={project.slug} base={base} />
   </section>

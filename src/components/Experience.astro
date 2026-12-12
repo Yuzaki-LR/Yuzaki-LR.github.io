@@ -1,0 +1,75 @@
+---
+import { zh } from '../lib/content/locale.mjs';
+interface Props {
+  chinese: boolean;
+  profile: { degree: string | null; institution: string | null };
+  path: string;
+}
+const { chinese, profile, path } = Astro.props;
+const t = (en: string, cn: string) => chinese ? cn : en;
+const skills = [
+  [t('Programming', '编程语言'), 'Python, C/C++, MATLAB'],
+  [t('AI & robotics', '人工智能与机器人'), 'PyTorch, MONAI, ROS / ROS 2, Open3D'],
+  [t('Modelling & simulation', '建模与仿真'), 'MATLAB/Simulink, COMSOL, Multisim, SolidWorks, MagicDraw (SysML)'],
+  [t('Tools', '其他工具'), 'Git, QGIS, Origin, LaTeX'],
+];
+---
+{path !== 'projects' && <section id="experience" class="page-section experience-section" aria-labelledby="experience-title">
+  <h2 id="experience-title">{t('Experience','经历')}</h2>
+  <ol class="experience-list">
+    <li class="experience-item">
+      <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
+        <path d="m28 11 15 8.5v17L28 45l-15-8.5v-17zM13 19.5 28 28l15-8.5M28 28v17M20.5 15.25l15 8.5v8.5l-15 8.5v-17l15-8.5"/>
+        <circle cx="28" cy="28" r="3.5" fill="currentColor"/>
+      </svg>
+      <div class="experience-details">
+        <div class="experience-header"><h3>{t('Text-guided 3D medical imaging','文本引导的三维医学影像研究')}</h3><time class="experience-date">{t('Jun 2026 – present','2026.06 至今')}</time></div>
+        <p class="experience-role">{t('Undergraduate researcher, University of Birmingham','伯明翰大学本科生研究员')}</p>
+        <p class="experience-mentor">{t('Supervisor · Dr Le Zhang','指导老师 · Le Zhang 博士')}</p>
+      </div>
+    </li>
+    <li class="experience-item">
+      <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
+        <path d="M12 16h28M12 28h32M12 40h28" stroke-dasharray="1 5"/>
+        <path d="M28 12v32M16 16l24 24M16 40l24-24" opacity=".45"/>
+        <circle cx="28" cy="28" r="11"/><circle cx="28" cy="28" r="2" fill="currentColor"/>
+      </svg>
+      <div class="experience-details">
+        <div class="experience-header"><h3>{t('LiDAR-based 3D perception for embodied AI systems','面向具身智能系统的激光雷达三维感知')}</h3><time class="experience-date">{t('Jul 2025 – Sep 2025','2025.07 – 2025.09')}</time></div>
+        <p class="experience-role">{t('Undergraduate research assistant, UESTC · Chengdu, China','电子科技大学本科生科研助理 · 中国成都')}</p>
+        <p class="experience-mentor">{t('LiDAR data acquisition, point cloud preprocessing with Open3D and MATLAB, and ROS integration.','激光雷达数据采集、基于 Open3D 与 MATLAB 的点云预处理，以及 ROS 通信集成。')}</p>
+      </div>
+    </li>
+    <li class="experience-item">
+      <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
+        <path d="M11 29 25 23 28 12 31 23 45 29v3l-14-2-1 9 5 3v2l-7-1-7 1v-2l5-3-1-9-14 2z"/>
+      </svg>
+      <div class="experience-details">
+        <div class="experience-header"><h3>{t('More-electric aircraft power systems','多电飞机电力系统研究')}</h3><time class="experience-date">{t('Nov 2024 – Jan 2026','2024.11 – 2026.01')}</time></div>
+        <p class="experience-role">{t('Lead researcher and first author, University of Birmingham','伯明翰大学 · 研究负责人、第一作者')}</p>
+        <p class="experience-mentor">{t('Supervisor · Dr Xingchao Han','指导老师 · Xingchao Han 博士')}</p>
+      </div>
+    </li>
+  </ol>
+</section>}
+{path !== 'projects' && (profile.institution || profile.degree) && <section class="reading-section education" id="education">
+  <h2>{t('Education','教育背景')}</h2>
+  <div class="education-item">
+    <div class="experience-header">
+      {profile.institution && <h3>{chinese ? zh(profile.institution) : profile.institution}</h3>}
+      <time class="experience-date">{t('Expected Jun 2027','预计 2027 年 6 月毕业')}</time>
+    </div>
+    {profile.degree && <p>{chinese ? zh(profile.degree) : profile.degree}</p>}
+    <p class="award">
+      <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8M12 6v6M9 9h6"/></svg>
+      <span><strong>{t('Institution of Electrical Engineers (IEE) Prize','英国电气工程师学会（IEE）奖')}</strong> · {t('Highest second-year mark in the BEng Electronic and Electrical Engineering programme.','电子与电气工程本科专业第二学年成绩第一。')}</span>
+    </p>
+  </div>
+</section>}
+{path === 'projects' && <section class="reading-section">
+  <h2>{t('Technical skills','技术技能')}</h2>
+  <dl class="skill-list">{skills.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+</section>}

@@ -1,27 +1,32 @@
 ---
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
-import ProfileSidebar from '../components/ProfileSidebar.astro';
+import ImageViewer from '../components/ImageViewer.astro';
 import '../styles/global.css';
 
 interface Props {
   title: string;
+  path?: string;
+  chinese?: boolean;
   description: string;
   site: {
     base: string;
-    profile: { name: string; degree: string | null; institution: string | null; email: string | null; interests: string[]; avatar: { mode: 'initials' | 'hidden' | 'image'; src?: string; alt?: string }; links: { label: string; href: string }[] };
+    profile: { name: string; intro: string; degree: string | null; institution: string | null; email: string | null; interests: string[]; avatar: { mode: 'initials' | 'hidden' | 'image'; src?: string; alt?: string }; links: { label: string; href: string }[] };
     navigation: { label: string; href: string }[];
     theme: { background: string; surface: string; text: string; accent: string; focus: string };
   };
   activeNav?: 'About' | 'Projects' | 'Research';
 }
 
-const { title, description, site, activeNav } = Astro.props;
+const { title, description, site, activeNav, chinese = false, path = '' } = Astro.props;
+const en = site.base + (path ? path + '/' : '');
+const cn = site.base + 'zh/' + (path ? path + '/' : '');
+const alternate = chinese ? en : cn;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={chinese ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -33,19 +38,36 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href={`${site.base}favicon.svg`} type="image/svg+xml" />
+    {Astro.site && activeNav && <Fragment>
+      <link rel="alternate" hreflang="en" href={new URL(en, Astro.site)} />
+      <link rel="alternate" hreflang="zh-CN" href={new URL(cn, Astro.site)} />
+      <link rel="alternate" hreflang="x-default" href={new URL(en, Astro.site)} />
+    </Fragment>}
     <title>{title}</title>
+    <link rel="preload" href={`${site.base}assets/fonts/outfit-latin.woff2`} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="stylesheet" href={`${site.base}assets/academic-glass.css`} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('yunxi-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
   </head>
   <body style={`--background:${site.theme.background};--surface:${site.theme.surface};--text:${site.theme.text};--accent:${site.theme.accent};--focus:${site.theme.focus};`}>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header">
-      <SiteNav site={site} active={activeNav} />
-    </header>
-    <div class="page-shell">
-      <ProfileSidebar profile={site.profile} />
-      <main id="main-content" tabindex="-1">
-        <slot />
-      </main>
-    </div>
-    <SiteFooter profile={site.profile} />
+    <a class="skip-link" href="#main-content">{chinese ? '跳至正文' : 'Skip to main content'}</a>
+    <canvas id="whale-water" aria-hidden="true"></canvas>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <SiteNav site={site} active={activeNav} chinese={chinese} alternate={alternate} />
+    <main id="main-content" tabindex="-1" class={activeNav === 'About' ? 'home' : 'subpage'}>
+      <slot />
+    </main>
+    <button type="button" id="backToTop" aria-label={chinese ? '回到顶部' : 'Back to top'}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16" /></svg>
+    </button>
+    <SiteFooter profile={site.profile} base={site.base} chinese={chinese} />
+    <ImageViewer chinese={chinese} />
+    <script>
+      import '../scripts/academic-glass.js';
+      import '../scripts/ascii-ocean.js';
+    </script>
   </body>
 </html>

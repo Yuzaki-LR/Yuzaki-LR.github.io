@@ -11,13 +11,20 @@ const projectSchema = z.object({
   kind: z.enum(PROJECT_KINDS), category: z.string().min(1), title: z.string().min(1), shortTitle: z.string().min(1),
   summary: z.string().min(1), role: z.string().min(1), methods: z.array(z.string().min(1)).min(1), featured: z.boolean(),
   order: z.number().int().nonnegative(), date: z.string().min(1).optional(), status: z.string().min(1).optional(),
+  download: z.object({ url: z.url().refine(value => value.startsWith('https://')), label: z.string().min(1).max(120), version: z.string().max(120), instructions: z.string().max(12000) }).strict().optional(),
 }).strict();
-const editorFields = { id: z.string().regex(EDITOR_ID), hidden: z.boolean(), edited: z.boolean().optional(), pendingEditorIds: z.boolean().optional() };
+const editorFields = { id: z.string().regex(EDITOR_ID), hidden: z.boolean(), edited: z.boolean().optional(), pendingEditorIds: z.boolean().optional(), width: z.number().int().min(10).max(100).optional(), align: z.enum(['left','center','right']).optional(), fontSize: z.number().int().min(12).max(36).optional() };
 const markdownBlock = (type) => z.object({ ...editorFields, type: z.literal(type), markdown: z.string() }).strict();
 const advancedBlock = z.object({ ...editorFields, type: z.literal('advanced'), raw: z.string() }).strict();
 const blockSchema = z.discriminatedUnion('type', [markdownBlock('subheading'), markdownBlock('paragraph'), markdownBlock('list'), markdownBlock('table'), markdownBlock('image'), advancedBlock]);
 const sectionSchema = z.object({ id: z.string().regex(EDITOR_ID), kind: z.enum(['standard', 'contribution']), hidden: z.boolean(), title: z.string().min(1), blocks: z.array(blockSchema).min(1), pendingEditorIds: z.boolean().optional() }).strict();
-const researchSchema = z.object({ title: z.string().min(1), summary: z.string().min(1), order: z.number().int().nonnegative(), status: z.literal(MANUSCRIPT_STATUS).optional(), authorship: z.string().min(1).optional(), scope: z.array(z.string().min(1)).optional(), date: z.string().min(1).optional() }).strict();
+const researchSchema = z.object({
+  title: z.string().min(1), summary: z.string().min(1), order: z.number().int().nonnegative(),
+  status: z.enum([MANUSCRIPT_STATUS, 'Published', 'Under review']).optional(),
+  authorship: z.string().min(1).optional(), authors: z.array(z.string().min(1)).optional(),
+  venue: z.string().min(1).optional(), doi: z.string().regex(/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i).optional(),
+  scope: z.array(z.string().min(1)).optional(), date: z.string().min(1).optional(),
+}).strict();
 const themeSchema = z.object({ text: z.string().regex(hex), background: z.string().regex(hex), surface: z.string().regex(hex), accent: z.string().regex(hex), focus: z.string().regex(hex).optional() }).strict();
 const linkSchema = z.object({ label: z.string().min(1), href: z.string().regex(safeUrl) }).strict();
 const siteSchema = z.object({

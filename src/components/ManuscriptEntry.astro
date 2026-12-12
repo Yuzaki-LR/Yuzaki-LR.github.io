@@ -1,14 +1,52 @@
 ---
+import { zh } from '../lib/content/locale.mjs';
+import { parseImageBlock } from '../lib/content/image-block.mjs';
+import { toPublicAssetHref, toResponsiveAssetHref } from '../lib/content/asset-routes.mjs';
 interface Props {
-  entry: { title: string; status?: string; authorship?: string; summary: string; scope?: string[] };
+  relatedProject?: { slug: string; sections: Array<{id:string; hidden: boolean; blocks: Array<{type:string; hidden:boolean; markdown?:string}>}> };
+  entry: {
+    slug: string; title: string; status?: string; authorship?: string; summary: string;
+    scope?: string[]; authors?: string[]; date?: string; doi?: string; venue?: string;
+  };
+  chinese: boolean;
+  author: string;
+  base: string;
+  expanded?: boolean;
 }
-
-const { entry } = Astro.props;
+const {entry, relatedProject, chinese, author, base, expanded = false} = Astro.props;
+const t = (value: string) => chinese ? zh(value) : value;
+const href = entry.doi ? 'https://doi.org/' + entry.doi : undefined;
+const first = relatedProject?.sections.filter(section => !section.hidden).flatMap(section => section.blocks)
+  .find(block => block.type === 'image' && !block.hidden);
+const image = parseImageBlock(first?.markdown);
+const asset = relatedProject && image && {slug:relatedProject.slug, relativeSource:image.source, base};
+const cover = asset ? toResponsiveAssetHref({...asset,width:480}) : entry.slug === 'more-electric-aircraft' ? base + 'assets/aircraft.svg' : null;
+const original = asset ? toPublicAssetHref({...asset,kind:'project'}) : cover;
+const projectLink = relatedProject && base + (chinese ? 'zh/' : '') + 'projects/' + relatedProject.slug + '/';
+const release = relatedProject?.sections.find(section => section.id === 'tiger-section-release' && !section.hidden);
+const published = entry.status === 'Published';
 ---
-
-<article class="manuscript-entry">
-  {entry.status && <p class="manuscript-status">{entry.status}</p>}
-  <h3>{entry.title}</h3>
-  <p>{entry.authorship && <strong>{entry.authorship}.</strong>} {entry.summary}</p>
-  {entry.scope?.length && <ul>{entry.scope.map((item) => <li>{item}</li>)}</ul>}
+<article class:list={['manuscript-entry paper-row', { 'no-figure': !cover }]} id={'paper-' + entry.slug}>
+  {cover && <div class="paper-media">
+    <a class="zoom-figure" href={original} data-image-viewer aria-label={chinese ? '放大插图' : 'Enlarge illustration'}>
+      <img class:list={{'cover-art': !asset}} width="400" height="260" src={cover} alt={image?.alt ?? (chinese ? '飞机电力系统示意插图' : 'Aircraft power systems illustration')} />
+      <span aria-hidden="true">⤢</span>
+    </a>
+  </div>}
+  <div class="manuscript-body">
+    <h3>{href ? <a class="paper-title" href={href} target="_blank" rel="noopener noreferrer">{entry.title}</a> : entry.title}</h3>
+    {entry.authors?.length ? <p class="publication-authors">
+      {entry.authors.map((name, index) => <Fragment>{index > 0 && ', '}{name === author ? <strong>{name}</strong> : name}</Fragment>)}
+    </p> : entry.authorship && <p class="publication-authors">{t(entry.authorship)}</p>}
+    <p class="manuscript-status">
+      {entry.status && <span class:list={['venue-badge',{accepted:published}]}>{t(entry.status)}</span>}
+      {entry.venue && <em>{entry.venue}</em>}
+      {entry.date && <time>{t(entry.date)}</time>}
+    </p>
+    <p>{t(entry.summary)}</p>
+    {projectLink && <a class="resource-link" href={projectLink}>{chinese ? 'TIGER 个人项目' : 'TIGER project'} ↗</a>}
+    {release && <div class="release-notes">{release.blocks.filter(block => !block.hidden && block.type === 'paragraph').map(block => <p>{block.markdown?.replaceAll('**', '')}</p>)}</div>}
+    {href && <a class="resource-link doi-link" href={href} target="_blank" rel="noopener noreferrer">{chinese ? '阅读全文' : 'Paper'} ↗ <span>{entry.doi}</span></a>}
+    {expanded && entry.scope && entry.scope.length > 0 && <ul class="scope">{entry.scope.map(item => <li>{t(item)}</li>)}</ul>}
+  </div>
 </article>

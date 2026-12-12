@@ -1,0 +1,49 @@
+---
+interface Props { chinese: boolean }
+const { chinese } = Astro.props;
+---
+<dialog class="image-viewer" aria-label={chinese ? '原图查看器' : 'Image viewer'}>
+  <div class="image-viewer-toolbar">
+    <button type="button" data-zoom="out" aria-label={chinese ? '缩小' : 'Zoom out'}>−</button>
+    <button type="button" data-zoom="in" aria-label={chinese ? '放大' : 'Zoom in'}>+</button>
+    <button type="button" data-zoom="fit">{chinese ? '适应窗口' : 'Fit'}</button>
+    <button type="button" data-zoom="original">{chinese ? '原始大小' : 'Original size'}</button>
+    <button type="button" data-zoom="close" aria-label={chinese ? '关闭图片' : 'Close image'}>{chinese ? '关闭' : 'Close'} ×</button>
+  </div>
+  <div class="image-viewer-canvas"><img alt="" /></div>
+  <p class="image-viewer-caption"></p>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.image-viewer');
+  const canvas = viewer?.querySelector<HTMLElement>('.image-viewer-canvas');
+  const image = viewer?.querySelector<HTMLImageElement>('img');
+  const caption = viewer?.querySelector<HTMLElement>('.image-viewer-caption');
+  let scale = 1;
+  const resize = () => { if (image) image.style.width = `${Math.max(1, Math.round(image.naturalWidth * scale))}px`; };
+  const fit = () => { if (!image || !canvas || !image.naturalWidth) return; scale = Math.min(1, (canvas.clientWidth - 24) / image.naturalWidth, (canvas.clientHeight - 24) / image.naturalHeight); resize(); };
+  image?.addEventListener('load', fit);
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>('a[data-image-viewer]');
+    if (!link || !viewer || !image || !caption || !canvas) return;
+    event.preventDefault();
+    image.alt = link.querySelector('img')?.alt ?? '';
+    caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+    viewer.showModal();
+    image.src = link.href;
+    canvas.scrollTo(0, 0);
+    if (image.complete && image.naturalWidth) fit();
+  });
+  viewer?.addEventListener('click', event => {
+    if (!viewer) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const action = target.closest<HTMLElement>('[data-zoom]')?.dataset.zoom;
+    if (action === 'close' || target === viewer) viewer.close();
+    else if (action === 'fit') fit();
+    else if (action === 'original') { scale = 1; resize(); }
+    else if (action === 'in' || action === 'out') { scale = Math.min(4, Math.max(0.05, scale * (action === 'in' ? 1.25 : 0.8))); resize(); }
+  });
+  viewer?.addEventListener('close', () => { image?.removeAttribute('src'); });
+</script>

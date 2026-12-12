@@ -1,16 +1,33 @@
 ---
-const { project, headingLevel, base = '/' } = Astro.props;
-const Heading = headingLevel;
-const data = project.frontmatter;
----
+import { parseImageBlock } from '../lib/content/image-block.mjs';
+import { toPublicAssetHref, toResponsiveAssetHref } from '../lib/content/asset-routes.mjs';
+import type { ComponentProps } from 'astro/types';
+import type ProjectDocument from './ProjectDocument.astro';
 
-<article class="project-row">
-  <div>
-    <Heading><a href={`${base}projects/${project.slug}/`}>{data.title}</a></Heading>
+interface Props {
+  project: ComponentProps<typeof ProjectDocument>['project'] & { frontmatter: {kind: string; shortTitle: string} };
+  headingLevel: 'h2' | 'h3';
+  base: string;
+  chinese: boolean;
+  detailed: boolean;
+}
+const { project, headingLevel: Heading, base, chinese, detailed } = Astro.props;
+const data = project.frontmatter;
+const href = base + (chinese ? 'zh/' : '') + 'projects/' + project.slug + '/';
+const first = project.sections.filter(s => !s.hidden).flatMap(s => s.blocks).find(b => !b.hidden && b.type === 'image');
+const image = parseImageBlock(first?.markdown);
+const asset = image && { slug: project.slug, relativeSource: image.source, base };
+---
+<article class:list={['project-row paper-row', { 'no-figure': !asset }]} data-kind={data.kind}>
+  {image && asset && <a class="zoom-figure" href={toPublicAssetHref({kind:'project', ...asset})} data-image-viewer aria-label={(chinese ? '放大图片 · ' : 'Enlarge image · ') + data.shortTitle}>
+    <img loading="lazy" decoding="async" src={toResponsiveAssetHref({...asset, width:480})} alt={image.alt === 'Image' ? image.caption ?? data.shortTitle : image.alt} />
+    <span aria-hidden="true">⤢</span>
+  </a>}
+  <div class="project-info">
+    <Heading><a class="paper-title" href={href}>{data.title}</a></Heading>
+    <p class="project-category">{data.category} <span aria-hidden="true">·</span> {data.methods[0]}</p>
     <p>{data.summary}</p>
+    {detailed && <p class="project-role"><strong>{chinese ? '负责工作' : 'Role'}</strong> {data.role}</p>}
+    <a href={href} class="resource-link">{chinese ? '查看项目' : 'View project'} ↗</a>
   </div>
-  <dl class="project-meta">
-    <div><dt>Type</dt><dd>{data.category}</dd></div>
-    <div><dt>Role</dt><dd>{data.role}</dd></div>
-  </dl>
 </article>

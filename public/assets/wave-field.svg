@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="sea" x2=".24" y2="1">
+      <stop stop-color="#06182f"/><stop offset=".53" stop-color="#104663"/><stop offset="1" stop-color="#071c33"/>
+    </linearGradient>
+    <linearGradient id="crest">
+      <stop stop-color="#59b3cb"/><stop offset=".5" stop-color="#c4eff1"/><stop offset="1" stop-color="#62bbc6"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#77d3df" stop-opacity=".28"/><stop offset="1" stop-color="#77d3df" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".9" fill="#d8ffff" opacity=".28"/></pattern>
+    <path id="flow" d="M-45 247 Q37 154 140 237 T348 226 Q410 152 467 166"/>
+    <g id="ripple" fill="none" stroke="url(#crest)" stroke-width="1">
+      <use href="#flow" transform="translate(0 0) rotate(0.00 170 250)" opacity="0.76"/>
+      <use href="#flow" transform="translate(0 4) rotate(-0.92 170 250)" opacity="0.74"/>
+      <use href="#flow" transform="translate(0 8) rotate(-1.84 170 250)" opacity="0.72"/>
+      <use href="#flow" transform="translate(0 12) rotate(-2.76 170 250)" opacity="0.70"/>
+      <use href="#flow" transform="translate(0 16) rotate(-3.68 170 250)" opacity="0.68"/>
+      <use href="#flow" transform="translate(0 20) rotate(-4.60 170 250)" opacity="0.66"/>
+      <use href="#flow" transform="translate(0 24) rotate(-5.52 170 250)" opacity="0.64"/>
+      <use href="#flow" transform="translate(0 28) rotate(-6.44 170 250)" opacity="0.62"/>
+      <use href="#flow" transform="translate(0 32) rotate(-7.36 170 250)" opacity="0.60"/>
+      <use href="#flow" transform="translate(0 36) rotate(-8.28 170 250)" opacity="0.58"/>
+      <use href="#flow" transform="translate(0 40) rotate(-9.20 170 250)" opacity="0.56"/>
+      <use href="#flow" transform="translate(0 44) rotate(-10.12 170 250)" opacity="0.54"/>
+      <use href="#flow" transform="translate(0 48) rotate(-11.04 170 250)" opacity="0.52"/>
+      <use href="#flow" transform="translate(0 52) rotate(-11.96 170 250)" opacity="0.50"/>
+      <use href="#flow" transform="translate(0 56) rotate(-12.88 170 250)" opacity="0.48"/>
+      <use href="#flow" transform="translate(0 60) rotate(-13.80 170 250)" opacity="0.46"/>
+      <use href="#flow" transform="translate(0 64) rotate(-14.72 170 250)" opacity="0.44"/>
+      <use href="#flow" transform="translate(0 68) rotate(-15.64 170 250)" opacity="0.42"/>
+      <use href="#flow" transform="translate(0 72) rotate(-16.56 170 250)" opacity="0.40"/>
+      <use href="#flow" transform="translate(0 76) rotate(-17.48 170 250)" opacity="0.38"/>
+      <use href="#flow" transform="translate(0 80) rotate(-18.40 170 250)" opacity="0.36"/>
+      <use href="#flow" transform="translate(0 84) rotate(-19.32 170 250)" opacity="0.34"/>
+      <use href="#flow" transform="translate(0 88) rotate(-20.24 170 250)" opacity="0.32"/>
+      <use href="#flow" transform="translate(0 92) rotate(-21.16 170 250)" opacity="0.30"/>
+    </g>
+  </defs>
+  <rect width="400" height="400" fill="url(#sea)"/>
+  <circle cx="335" cy="187" r="240" fill="url(#glow)"/>
+  <rect width="400" height="400" fill="url(#dots)"/>
+  <g stroke="#b9e3e7" opacity=".44" fill="none" stroke-width=".9">
+    <circle cx="200" cy="176" r="131" stroke-dasharray="2 7"/><circle cx="200" cy="176" r="118" opacity=".4"/>
+    <ellipse cx="200" cy="176" rx="242" ry="89" transform="rotate(-22 200 176)"/>
+    <path d="M31 38h14m-7-7v14m317-7h14m-7-7v14"/>
+  </g>
+  <use href="#ripple"/>
+  <use href="#ripple" transform="translate(400 31) scale(-1 1)" opacity=".62"/>
+  <g fill="#eafaff"><circle cx="292" cy="61" r="3.7"/><circle cx="63" cy="159" r="2.6"/><circle cx="319" cy="183" r="2"/></g>
+</svg>

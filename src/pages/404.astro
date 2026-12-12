@@ -11,7 +11,9 @@ const site = toPublicSiteModel(await loadSiteRepository(), { base: import.meta.e
   description="The requested page could not be found."
   site={site}
 >
-  <h1>Page not found</h1>
+  <div id="academic-content"><h1>Page not found · 页面未找到</h1>
   <p>The requested page does not exist or has moved.</p>
   <p><a href={site.base}>Return to About</a></p>
+  <p><a href={site.base + 'zh/'} lang="zh-CN">返回中文首页</a></p>
+  </div>
 </BaseLayout>

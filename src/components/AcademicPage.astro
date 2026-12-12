@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileSidebar from './ProfileSidebar.astro';
+import IntroStory from './IntroStory.astro';
+import Experience from './Experience.astro';
+import ProjectListItem from './ProjectListItem.astro';
+import ProjectDocument from './ProjectDocument.astro';
+import ManuscriptEntry from './ManuscriptEntry.astro';
+import { loadSiteRepository } from '../lib/content/repository.mjs';
+import { toPublicSiteModel } from '../lib/content/render-model.mjs';
+import { translateProject, zh } from '../lib/content/locale.mjs';
+import { renderSafeMarkdown } from '../lib/content/safe-render.mjs';
+
+interface Props { path?: string; chinese?: boolean }
+const {path = '', chinese = false} = Astro.props;
+const t = (en: string, cn: string) => chinese ? cn : en;
+const repository = await loadSiteRepository();
+const site = toPublicSiteModel(repository, {base: import.meta.env.BASE_URL});
+const {profile, base} = site;
+const local = base + (chinese ? 'zh/' : '');
+const home = path === '';
+const research = home || path === 'research';
+const projectsPage = path === 'projects';
+const slug = path.startsWith('projects/') ? path.slice(9) : null;
+const projects = repository.projects.map(({document}) => chinese ? translateProject(document) : document);
+const detail = slug ? projects.find(project => project.slug === slug) : null;
+const tiger = projects.find(project => project.slug === 'tiger');
+const shown = projects.filter(project => !home || project.frontmatter.featured);
+const filters = [
+  {kind:'all', name:t('All','全部'), count:shown.length},
+  {kind:'individual', name:t('Individual','个人项目'), count:shown.filter(project => project.frontmatter.kind === 'individual').length},
+  {kind:'team', name:t('Team','团队项目'), count:shown.filter(project => project.frontmatter.kind === 'team').length},
+].filter(filter => filter.count > 0);
+const published = site.research.filter(entry => entry.status === 'Published');
+const manuscripts = site.research.filter(entry => entry.status !== 'Published');
+const newsPaper = published.find(entry => entry.doi === '10.3390/aerospace13111003');
+const sections = [
+  {label:t('Publications','已发表论文'), entries:published},
+  {label:t('Manuscripts','研究稿件'), entries:manuscripts},
+].filter(section => section.entries.length > 0);
+const title = home ? t('Yunxi Wu | Electronic and Electrical Engineering','Yunxi Wu | 电子与电气工程')
+  : (detail?.frontmatter.shortTitle ?? (projectsPage ? t('Projects','项目') : t('Research','研究'))) + ' | ' + profile.name;
+const description = detail?.frontmatter.summary ?? (home ? (chinese ? zh(profile.intro) : profile.intro) :
+  projectsPage ? t('Research and engineering projects in medical imaging, power, control and signal processing.','医学影像、电力系统、自动控制与信号处理项目。') :
+  t('Research on medical image analysis and aircraft power systems.','医学影像分析和飞机电力系统研究。'));
+---
+<BaseLayout title={title} description={description} site={site} chinese={chinese} path={path}
+  activeNav={home ? 'About' : research ? 'Research' : 'Projects'}>
+  {home && <ProfileSidebar profile={profile} base={local} direction={site.about.currentDirection} chinese={chinese}/>}
+  <div id="academic-content">
+    {home && <section class="reading-section" id="news">
+      <div class="section-line"><h2>{t('News','近况')}</h2></div>
+      <ul class="updates">
+        {newsPaper && <li class="news-entry"><time class="news-date-badge" datetime="2026-10-30">{t('Oct. 2026','2026 年 10 月')}</time>
+          <span>{t('Our review of ','我们关于')}<a href={'https://doi.org/' + newsPaper.doi}>{t('more-electric aircraft power systems','多电飞机电力系统')}</a>{t(' was published in ','的综述已发表于 ')}<em>Aerospace</em>{t('.','。')}</span>
+        </li>}
+        <li class="news-entry"><time class="news-date-badge" datetime="2026-06">{t('Jun. 2026','2026 年 6 月')}</time>
+          <span>{t('I began undergraduate research with Dr Le Zhang on ','我开始在 Le Zhang 博士的指导下研究')}<a href={local + 'research/'}>{t('text-guided lesion localisation in chest CT','文本引导的胸部 CT 病灶定位')}</a>{t('.','。')}</span>
+        </li>
+      </ul>
+    </section>}
+
+    {path === 'research' && <Fragment>
+      <h1>{t('Research','研究')}</h1>
+      <section class="reading-section research-intro">
+        <ul class="interest-list">{profile.interests.map((interest:string) => <li>{chinese ? zh(interest) : interest}</li>)}</ul>
+        <h2>{t('Text-guided 3D lesion localisation','文本引导的三维病灶定位')}</h2>
+        <Fragment set:html={renderSafeMarkdown(chinese ? zh(site.about.currentDirection) : site.about.currentDirection, {base:local})}/>
+        {tiger && <Fragment>
+          <p>{tiger.frontmatter.summary}</p>
+          <a class="resource-link" href={local + 'projects/tiger/'}>{t('Explore the TIGER project','查看 TIGER 个人项目')} ↗</a>
+        </Fragment>}
+      </section>
+    </Fragment>}
+    {research && <div id="research-heading">
+      {sections.map(({label,entries}, index) => <section class="reading-section">
+        <div class="section-line">
+          <h2>{label}</h2>
+          {home && index === 0 && <a href={local + 'research/'}>{t('All research','全部研究')} ↗</a>}
+        </div>
+        {entries.map(entry => <ManuscriptEntry entry={entry} relatedProject={entry.slug === 'text-guided-ct' ? tiger : undefined} base={base} chinese={chinese} author={profile.name} expanded={!home}/>)}
+      </section>)}
+    </div>}
+
+    {home && <Experience profile={profile} chinese={chinese} path={path}/>}
+    {(projectsPage || home) && <section class="reading-section" id="projects">
+      <div class="section-line" id="projects-heading">
+        {home ? <h2>{t('Selected Projects','精选项目')}</h2> : <h1>{t('Projects','项目')}</h1>}
+        {home && <a href={local + 'projects/'}>{t('All projects','全部项目')} ↗</a>}
+      </div>
+      {filters.length > 2 && <div id="tagFilter" class="tag-filter" role="group" aria-label={t('Filter projects','筛选项目')} hidden>
+        {filters.map(({kind,name,count}) => <button type="button" class:list={['tag-btn',{active:kind==='all'}]} aria-pressed={kind==='all'?'true':'false'} data-filter={kind}>{name}<span class="tag-count">{count}</span></button>)}
+      </div>}
+      <div class="project-list">
+        {shown.map(project => <ProjectListItem project={project} headingLevel={home ? 'h3' : 'h2'} base={base} chinese={chinese} detailed={projectsPage}/>)}
+      </div>
+    </section>}
+    {projectsPage && <Experience profile={profile} chinese={chinese} path={path}/>}
+    {detail && <article class="project-document">
+      <a class="breadcrumb" href={local + 'projects/'}>← {t('All projects','全部项目')}</a>
+      <ProjectDocument project={detail} base={base} chinese={chinese} />
+    </article>}
+  </div>
+  {home && <IntroStory site={site} projects={repository.projects} chinese={chinese}/>}
+</BaseLayout>

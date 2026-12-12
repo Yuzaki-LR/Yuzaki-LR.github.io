@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#67889d" fill="none" stroke-opacity=".20"/></pattern>
+    <linearGradient id="paper" x2="1" y2=".8"><stop stop-color="#edf4fa"/><stop offset="1" stop-color="#c9dfea"/></linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#paper)"/><rect width="400" height="260" fill="url(#grid)"/>
+  <g fill="none" stroke="#37688b" opacity=".55">
+    <circle cx="200" cy="130" r="101"/><circle cx="200" cy="130" r="117" stroke-dasharray="2 8" stroke-width="4"/>
+    <path d="M34 130h332M200 10v240M34 111h44l41-41h57m48 104h67l35-35h62M15 154h56l42 38h52m60-120h63l37-36h48" />
+  </g>
+  <g transform="translate(200,130) rotate(47) scale(.95)" stroke-linejoin="round">
+    <path d="M0-143C-9-139-14-121-14-94v45L-134 30l-6 22 126-39 4 73-41 31v12l46-11 5 14 5-14 46 11v-12L10 86l4-73 126 39-6-22L14-49v-45q0-40-14-49Z" fill="#f6fbff" stroke="#163d5c" stroke-width="3.3"/>
+    <path d="M-10-98Q0-111 10-98M0-80v198m-14-150-110 72M14-32l110 72M0 84l-34 32M0 84l34 32" fill="none" stroke="#285c80" stroke-width="3"/>
+    <g fill="#163e60"><rect x="-67" y="-21" width="15" height="37" rx="5"/><rect x="52" y="-21" width="15" height="37" rx="5"/></g>
+    <g fill="#d88037"><circle r="6"/><circle cx="-60" cy="-11" r="4"/><circle cx="60" cy="-11" r="4"/></g>
+  </g>
+</svg>
