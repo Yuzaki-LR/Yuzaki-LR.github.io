@@ -5,6 +5,7 @@ import { serializeProjectFile } from './project-file.mjs';
 import { serializeResearchFile } from './research-file.mjs';
 import { serializePageFile } from './page-file.mjs';
 import { validatePage, validateProject, validateResearch, validateSite } from './schema.mjs';
+import { entryImageSources } from './home-sections.mjs';
 
 const slugPattern = /^[a-z][a-z0-9-]{0,62}$/;
 const imageSegment = /^[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/;
@@ -41,8 +42,8 @@ function uniqueRecords(records, label) {
   for (const record of records) { const slug = slugOf(record?.slug); if (seen.has(slug)) fail(`duplicate slug in ${label}`); seen.add(slug); }
   return seen;
 }
-export function siteImageSources(site) {
-  const sources = [];
+export function siteImageSources(site, research = []) {
+  const sources = entryImageSources(site.home, research);
   if (site.avatar.mode === 'image') sources.push(site.avatar.src);
   if (site.media?.dark?.avatar) sources.push(site.media.dark.avatar);
   for (const media of [site.media, site.media?.dark]) {
@@ -68,7 +69,7 @@ function prepareDraft(draft, uploads) {
   for (const image of draft.images) { const destination = imageDestination(image?.destination, projectSlugs); const key = windowsDestinationKey(destination); if (images.has(key)) fail('duplicate image destination'); images.set(key, { destination, bytes: bytesOf(image) }); }
   const replacement = new Set();
   for (const image of uploads) { const destination = imageDestination(image?.destination, projectSlugs); const key = windowsDestinationKey(destination); if (replacement.has(key)) fail('duplicate image destination'); replacement.add(key); const existing = images.get(key); if (existing && existing.destination !== destination) fail('duplicate image destination'); images.set(key, { destination, bytes: bytesOf(image) }); }
-  for (const source of siteImageSources(draft.site)) {
+  for (const source of siteImageSources(draft.site, draft.research)) {
     if (!images.has(windowsDestinationKey(source.slice(2)))) fail(source === draft.site.avatar.src ? 'image avatar source is missing from candidate images' : 'site background is missing from candidate images');
   }
   for (const {slug, document} of draft.projects) {

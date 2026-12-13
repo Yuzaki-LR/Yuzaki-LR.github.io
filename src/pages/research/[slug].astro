@@ -1,0 +1,11 @@
+---
+import AcademicPage from '../../components/AcademicPage.astro';
+import { loadSiteRepository } from '../../lib/content/repository.mjs';
+import { reviewSlug, reviewPath } from '../../lib/content/aircraft-review.mjs';
+
+export async function getStaticPaths() {
+  const {research} = await loadSiteRepository();
+  return research.filter(item => item.slug === reviewSlug).map(({slug}) => ({params:{slug}}));
+}
+---
+<AcademicPage path={reviewPath} />

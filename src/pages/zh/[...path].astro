@@ -1,10 +1,12 @@
 ---
 import AcademicPage from '../../components/AcademicPage.astro';
-import { loadProjects } from '../../lib/content/repository.mjs';
+import { loadSiteRepository } from '../../lib/content/repository.mjs';
+import { reviewPath, reviewSlug } from '../../lib/content/aircraft-review.mjs';
 
 export async function getStaticPaths() {
-  const projects = await loadProjects();
-  return [undefined, 'research', 'projects', ...projects.map(({slug}) => 'projects/' + slug)]
+  const { projects, research } = await loadSiteRepository();
+  const reviews = research.some(entry => entry.slug === reviewSlug) ? [reviewPath] : [];
+  return [undefined, 'research', ...reviews, 'projects', ...projects.map(({slug}) => 'projects/' + slug)]
     .map(path => ({ params: { path } }));
 }
 ---

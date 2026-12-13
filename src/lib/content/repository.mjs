@@ -123,7 +123,7 @@ export async function loadSiteRepository({ contentRoot, io = nodeFs } = {}) {
   validatePage(about);
   const [projects, research, manifest] = await Promise.all([loadProjectRecords(root, io), loadResearch(root, io), computeRepositoryManifest(root, { io })]);
   const images = projects.flatMap((project) => project.images);
-  for (const source of siteImageSources(site)) {
+  for (const source of siteImageSources(site, research)) {
     const label = source === site.avatar.src || source === site.media?.dark?.avatar ? 'site avatar' : 'site background';
     let name;
     try { name = parseAssetName(source, 'site'); } catch { fail(label + ' must be a content-local PNG'); }

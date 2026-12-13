@@ -11,6 +11,8 @@ import { toPublicSiteModel } from '../lib/content/render-model.mjs';
 import { localizeDraft } from '../lib/content/translations.mjs';
 import { resolveStory } from '../lib/content/story-settings.mjs';
 import News from './News.astro';
+import AircraftReview from './AircraftReview.astro';
+import { reviewPath, reviewSlug } from '../lib/content/aircraft-review.mjs';
 import { renderSafeMarkdown } from '../lib/content/safe-render.mjs';
 
 interface Props { path?: string; chinese?: boolean }
@@ -28,6 +30,9 @@ const local = base + (chinese ? 'zh/' : '');
 const home = path === '';
 const research = home || path === 'research';
 const projectsPage = path === 'projects';
+const review = path === reviewPath
+  ? (chinese ? translated : repository).research.find(entry => entry.slug === reviewSlug)?.document
+  : undefined;
 const slug = path.startsWith('projects/') ? path.slice(9) : null;
 const projects = (chinese ? translated : repository).projects.map(({document}) => document);
 const detail = slug ? projects.find(project => project.slug === slug) : null;
@@ -45,17 +50,18 @@ const sections = [
   {label:t('Manuscripts','研究稿件'), entries:manuscripts},
 ].filter(section => section.entries.length > 0);
 const title = home ? [profile.name, profile.degree].filter(Boolean).join(' | ')
-  : (detail?.frontmatter.shortTitle ?? (projectsPage ? t('Projects','项目') : t('Research','研究'))) + ' | ' + profile.name;
-const description = detail?.frontmatter.summary ?? (home ? profile.intro :
+  : (review?.frontmatter.title ?? detail?.frontmatter.shortTitle ?? (projectsPage ? t('Projects','项目') : t('Research','研究'))) + ' | ' + profile.name;
+const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?? (home ? profile.intro :
   projectsPage ? t('Research and engineering projects in medical imaging, power, control and signal processing.','医学影像、电力系统、自动控制与信号处理项目。') :
   t('Research on medical image analysis and aircraft power systems.','医学影像分析和飞机电力系统研究。'));
 ---
 <BaseLayout title={title} description={description} site={site} chinese={chinese} path={path}
-  activeNav={home ? 'About' : research ? 'Research' : 'Projects'}>
+  activeNav={home ? 'About' : (research || review) ? 'Research' : 'Projects'}>
   {home && <ProfileSidebar profile={profile} base={local} story={story} schoolAnchor={site.experienceAnchor} direction={site.about.currentDirection} chinese={chinese}/>}
   <div id="academic-content">
     {home && <News home={site.home} local={local} chinese={chinese}/>}
 
+    {review && <AircraftReview paper={review} chinese={chinese} base={base}/>}
     {path === 'research' && <Fragment>
       <h1>{t('Research','研究')}</h1>
       <section class="reading-section research-intro">
@@ -78,7 +84,7 @@ const description = detail?.frontmatter.summary ?? (home ? profile.intro :
       </section>)}
     </div>}
 
-    {home && <Experience home={site.home} profile={profile} chinese={chinese} path={path}/>}
+    {home && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
     {(projectsPage || home) && <section class="reading-section" id="projects">
       <div class="section-line" id="projects-heading">
         {home ? <h2>{t('Selected Projects','精选项目')}</h2> : <h1>{t('Projects','项目')}</h1>}
@@ -91,7 +97,7 @@ const description = detail?.frontmatter.summary ?? (home ? profile.intro :
         {shown.map(project => <ProjectListItem project={project} headingLevel={home ? 'h3' : 'h2'} base={base} chinese={chinese} detailed={projectsPage}/>)}
       </div>
     </section>}
-    {projectsPage && <Experience home={site.home} profile={profile} chinese={chinese} path={path}/>}
+    {projectsPage && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
     {detail && <article class="project-document">
       <a class="breadcrumb" href={local + 'projects/'}>← {t('All projects','全部项目')}</a>
       <ProjectDocument project={detail} base={base} chinese={chinese} />

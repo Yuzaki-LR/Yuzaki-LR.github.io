@@ -1,0 +1,27 @@
+---
+interface Props { chinese: boolean }
+const {chinese} = Astro.props;
+---
+<span class="site-views" hidden title={chinese ? '全站累计浏览次数，非独立访客数' : 'Total page views across this site, not unique visitors'}>
+  <img alt={chinese ? '全站累计浏览量' : 'Total site views'} height="20" referrerpolicy="no-referrer" decoding="async" fetchpriority="low" />
+</span>
+<script>
+  // All pages and languages share one counter. Never count local preview traffic.
+  const badge = document.querySelector<HTMLElement>('.site-views');
+  const image = badge?.querySelector('img');
+  if (badge && image && location.hostname === 'yuzaki-lr.github.io' && window.top === window.self) {
+    const countView = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', countView);
+      image.addEventListener('load', () => { badge.hidden = false; }, {once:true});
+      image.addEventListener('error', () => { badge.hidden = true; }, {once:true});
+      image.src = 'https://hits.sh/yuzaki-lr.github.io.svg?view=total&style=flat&label=Views&labelColor=425866&color=23635c';
+    };
+    document.addEventListener('visibilitychange', countView);
+    countView();
+  }
+</script>
+<style>
+  .site-views:not([hidden]) { display:inline-flex; vertical-align:middle; align-items:center; }
+  .site-views img { display:block; height:20px; width:auto; border-radius:4px; }
+</style>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <style>
+    svg { color: #174b78; }
+    rect { fill: #eef1f1; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #95cbff; }
+      rect { fill: #252626; }
+    }
+  </style>
+  <rect x="4" y="4" width="48" height="48" rx="14" stroke="none"/>
+  <path d="M12 16h28M12 28h32M12 40h28" stroke-dasharray="1 5"/>
+  <path d="M28 12v32M16 16l24 24M16 40l24-24" opacity=".45"/>
+  <circle cx="28" cy="28" r="11"/>
+  <circle cx="28" cy="28" r="2" fill="currentColor"/>
+</svg>

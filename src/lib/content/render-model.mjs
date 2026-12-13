@@ -40,6 +40,39 @@ export function projectCovers(project, base) {
   add(data.thumbnailDark, 'dark');
   return covers;
 }
+// An independent daytime upload replaces the whole fallback pair. A night-only
+// override instead keeps the preset or project cover in the daytime.
+function entryCovers(entry, base, defaults, projectData) {
+  function uploaded(relativeSource) {
+    const src = toPublicAssetHref({ kind: 'site', relativeSource, base });
+    return { src, href:src, alt:typeof entry.title === 'string' ? entry.title : '' };
+  }
+  const light = entry.image ? uploaded(entry.image) : defaults.find(cover => cover.theme !== 'dark');
+  const dark = entry.imageDark ? uploaded(entry.imageDark)
+    : entry.image ? undefined : defaults.find(cover => cover.theme === 'dark');
+  const scale = entry.imageScale ?? (entry.image ? 100 : projectData?.thumbnailScale ?? 100);
+  const scaleDark = entry.imageScaleDark ?? entry.imageScale
+    ?? (entry.image || entry.imageDark ? scale : projectData?.thumbnailScaleDark ?? scale);
+  const covers = [];
+  if (light) covers.push({ ...light, theme:dark ? 'light' : undefined, scale, scaleDark, art:!!light.art });
+  if (dark) covers.push({ ...dark, theme:'dark', scale, scaleDark, art:!!dark.art });
+  return covers;
+}
+
+export function experienceCovers(item, base = '/') {
+  const src = withBase(base, 'assets/experience-' + item.icon + '.svg');
+  return entryCovers(item, base, [{src, href:src, alt:''}]);
+}
+
+export function researchCovers(entry, relatedProject, base = '/', chinese = false) {
+  const defaults = entry.image ? [] : projectCovers(relatedProject, base);
+  if (!defaults.length && entry.slug === 'more-electric-aircraft') {
+    const src = withBase(base, 'assets/aircraft.svg');
+    defaults.push({src, href:src, art:true, alt:chinese ? '飞机电力系统示意插图' : 'Aircraft power systems illustration'});
+  }
+  return entryCovers(entry, base, defaults, relatedProject?.frontmatter);
+}
+
 export function toPublicSiteModel(repository, { base = '/' } = {}) {
   const { site, about } = repository;
   const currentDirection = about.sections.filter(section => !section.hidden).flatMap((section) => section.blocks).find((block) => block.type === 'paragraph' && !block.hidden)?.markdown ?? '';

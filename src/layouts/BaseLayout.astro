@@ -1,5 +1,6 @@
 ---
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteViews from '../components/SiteViews.astro';
 import SiteNav from '../components/SiteNav.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import { toPublicAssetHref } from '../lib/content/asset-routes.mjs';
@@ -78,7 +79,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
     <button type="button" id="backToTop" aria-label={chinese ? '回到顶部' : 'Back to top'}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16" /></svg>
     </button>
-    <SiteFooter media={site.media} profile={site.profile} base={site.base} chinese={chinese} />
+    <SiteFooter media={site.media} profile={site.profile} base={site.base} chinese={chinese}>
+      <SiteViews chinese={chinese}/>
+    </SiteFooter>
     <ImageViewer chinese={chinese} />
     <script>
       import '../scripts/academic-glass.js';

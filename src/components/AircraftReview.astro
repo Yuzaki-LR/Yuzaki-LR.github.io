@@ -1,0 +1,54 @@
+---
+import { renderSafeBlock } from '../lib/content/safe-render.mjs';
+import { reviewDoi, reviewFigure, reviewSlug } from '../lib/content/aircraft-review.mjs';
+
+interface Props {
+  base: string;
+  chinese: boolean;
+  paper: {
+    frontmatter: {title:string; authors?:string[]; venue?:string; date?:string; doi?:string};
+    sections: Array<{
+      id:string; title:string; hidden:boolean;
+      blocks: Array<{id:string; type:string; hidden:boolean; markdown?:string; raw?:string; fontSize?:number; align?:string}>;
+    }>;
+  };
+}
+const {paper,base,chinese} = Astro.props;
+const t = (en:string,zh:string) => chinese ? zh : en;
+const local = base + (chinese ? 'zh/' : '');
+const data = paper.frontmatter;
+const source = 'https://doi.org/' + reviewDoi;
+const sections = paper.sections.filter(section => !section.hidden && section.blocks.some(block => !block.hidden));
+---
+<article class="review-summary" aria-labelledby="review-title">
+  <a class="review-back" href={local+'research/#paper-'+reviewSlug}>← {t('All research','全部研究')}</a>
+  <header>
+    <p class="review-kicker">{t('First-author review','第一作者综述')} · {data.venue} · {data.date}</p>
+    <h1 id="review-title">{data.title}</h1>
+    <p class="review-byline">{data.authors?.join(', ')}</p>
+  </header>
+  {sections.map(section => {
+    const figure = reviewFigure(section.id, chinese);
+    return <section class="review-section" id={section.id}>
+      <h2>{section.title}</h2>
+      {section.blocks.filter(block => !block.hidden).map(block =>
+        <div class:list={['content-block',{'review-role':block.id === 'mea-role'}]} style={{fontSize:block.fontSize ? block.fontSize + 'px' : undefined, textAlign:block.align}}>
+          <Fragment set:html={renderSafeBlock(block, {base:local})}/>
+        </div>)}
+      {figure && <figure>
+        <a href={base+figure.file} data-image-viewer class="review-diagram" aria-label={t('Enlarge ','放大')+figure.source}>
+          <img src={base+figure.file} width={figure.width} height={figure.height} alt={figure.alt} loading="lazy" decoding="async"/>
+          <span aria-hidden="true">⤢</span>
+        </a>
+        <figcaption><strong>{figure.source}</strong> {figure.caption}</figcaption>
+      </figure>}
+    </section>;
+  })}
+  <footer class="review-source">
+    <a class="resource-link doi-link" href={source} target="_blank" rel="noopener noreferrer">
+      {t('Read the published article','阅读期刊原文')} ↗ <span>{reviewDoi}</span>
+    </a>
+    <p>{t('Figures 3 and 7 reproduced from','图 3 和图 7 取自')} Yunxi Wu, Xingchao Han &amp; Yongxin Qin, <em>Aerospace</em> 13(11), 1003 (2026).
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {t('Original figures, captions summarised.','原图未改，图注为概述。')}</p>
+  </footer>
+</article>

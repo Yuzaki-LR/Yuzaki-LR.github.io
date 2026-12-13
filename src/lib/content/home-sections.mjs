@@ -29,7 +29,7 @@ export const defaultHome = {
       hidden: false, date: pair('Oct. 2026', '2026 年 10 月'),
       text: pair('Our review of more-electric aircraft power systems was published in Aerospace.', '我们关于多电飞机电力系统的综述已发表于 Aerospace。'),
       linkText: pair('more-electric aircraft power systems', '多电飞机电力系统'),
-      href: 'https://doi.org/10.3390/aerospace13111003',
+      href: '/research/more-electric-aircraft/',
     },
     {
       hidden: false, date: pair('Jun. 2026', '2026 年 6 月'),
@@ -80,9 +80,29 @@ export const defaultHome = {
 const panels = Object.keys(homeFields);
 const icons = new Set(['research', 'lidar', 'aircraft']);
 const text = value => typeof value === 'string' && value.length <= 12000;
-function hasKeys(value, keys) {
+function hasKeys(value, keys, optional = []) {
   return !!value && typeof value === 'object' && !Array.isArray(value)
-    && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    && keys.every(key => Object.hasOwn(value, key))
+    && Object.keys(value).every(key => keys.includes(key) || optional.includes(key));
+}
+
+export const entryImageFields = ['image','imageDark','imageScale','imageScaleDark'];
+export function validateEntryImages(entry) {
+  for (const src of [entry.image, entry.imageDark]) {
+    if (src !== undefined && (typeof src !== 'string' || !/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/.test(src))) {
+      throw new Error('条目配图路径无效');
+    }
+  }
+  for (const scale of [entry.imageScale, entry.imageScaleDark]) {
+    if (scale !== undefined && (!Number.isInteger(scale) || scale < 10 || scale > 200)) {
+      throw new Error('图片缩放必须为 10–200% 的整数');
+    }
+  }
+}
+
+export function entryImageSources(home, research = []) {
+  const entries = [...(home?.experience ?? []), ...research.map(record => record.document.frontmatter)];
+  return entries.flatMap(entry => [entry.image, entry.imageDark]).filter(Boolean);
 }
 
 function validLink(href) {
@@ -102,15 +122,19 @@ export function validateHome(home) {
   for (const panel of panels) {
     const fields = Object.keys(homeFields[panel]);
     const keys = Object.keys(newHomeEntry(panel));
+    const optional = panel === 'experience' ? entryImageFields : [];
     const invalid = () => { throw new Error(homeLabels[panel] + '的内容格式无效'); };
     if (!Array.isArray(home[panel])) invalid();
     for (const row of home[panel]) {
-      if (!hasKeys(row, keys) || typeof row.hidden !== 'boolean') invalid();
+      if (!hasKeys(row, keys, optional) || typeof row.hidden !== 'boolean') invalid();
       for (const field of fields) {
         const value = row[field];
         if (!hasKeys(value,['en','zh']) || !text(value.en) || !text(value.zh)) invalid();
       }
-      if (panel === 'experience' && !icons.has(row.icon)) invalid();
+      if (panel === 'experience') {
+        if (!icons.has(row.icon)) invalid();
+        validateEntryImages(row);
+      }
       if (panel === 'education' && typeof row.useProfile !== 'boolean') invalid();
       if (panel === 'news' && (!text(row.href) || !validLink(row.href))) {
         throw new Error('动态链接请填写 HTTPS 网址或站内路径，例如 /research/');

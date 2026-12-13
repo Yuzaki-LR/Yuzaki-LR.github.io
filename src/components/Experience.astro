@@ -1,13 +1,15 @@
 ---
 import { homeContent, defaultHome } from '../lib/content/home-sections.mjs';
+import { experienceCovers, imageScaleStyle } from '../lib/content/render-model.mjs';
 
 interface Props {
   chinese: boolean;
   profile: { degree: string | null; institution: string | null };
   path: string;
+  base: string;
   home?: typeof defaultHome;
 }
-const { chinese, profile, path, home } = Astro.props;
+const { chinese, profile, path, home, base } = Astro.props;
 const { experience, education, awards, skills } = homeContent(home, profile, chinese);
 const t = (en: string, cn: string) => chinese ? cn : en;
 ---
@@ -15,21 +17,11 @@ const t = (en: string, cn: string) => chinese ? cn : en;
   <h2 id="experience-title">{t('Experience','经历')}</h2>
   <ol class="experience-list">
     {experience.map(item => <li class="experience-item">
-      {item.icon === 'research' && <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
-        <path d="m28 11 15 8.5v17L28 45l-15-8.5v-17zM13 19.5 28 28l15-8.5M28 28v17M20.5 15.25l15 8.5v8.5l-15 8.5v-17l15-8.5"/>
-        <circle cx="28" cy="28" r="3.5" fill="currentColor"/>
-      </svg>}
-      {item.icon === 'lidar' && <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
-        <path d="M12 16h28M12 28h32M12 40h28" stroke-dasharray="1 5"/>
-        <path d="M28 12v32M16 16l24 24M16 40l24-24" opacity=".45"/>
-        <circle cx="28" cy="28" r="11"/><circle cx="28" cy="28" r="2" fill="currentColor"/>
-      </svg>}
-      {item.icon === 'aircraft' && <svg class="experience-logo" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-        <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--highlight)" stroke="none"/>
-        <path d="M11 29 25 23 28 12 31 23 45 29v3l-14-2-1 9 5 3v2l-7-1-7 1v-2l5-3-1-9-14 2z"/>
-      </svg>}
+      <span class="experience-logo" style={imageScaleStyle(item.imageScale, item.imageScaleDark)} aria-hidden="true">
+        {experienceCovers(item, base).map(cover =>
+          <img data-media-theme={cover.theme} src={cover.src} alt="" loading="lazy" decoding="async" />
+        )}
+      </span>
       <div class="experience-details">
         <div class="experience-header">
           <h3>{item.title}</h3>

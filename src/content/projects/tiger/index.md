@@ -30,26 +30,32 @@ A chest CT scan can contain several abnormalities. A radiology finding may descr
 <!-- editor:block id="tiger-separation" type="paragraph" hidden="false" -->
 I designed TIGER to separate text-guided localisation from voxel-level segmentation. Given a CT scan, its spatial metadata and one free-text finding, TIGER predicts several 3D boxes. The union of the selected boxes defines the region of interest (ROI). Existing segmentation models can use this region without retraining.
 <!-- editor:block id="tiger-architecture" type="image" hidden="false" -->
-![Frozen VoxTell and Qwen3 encoders feed a two-scale feature pyramid and iterative box decoder.](./images/architecture.png)
-TIGER architecture. The predicted boxes can filter existing masks, restrict inference or prompt a segmentation model.
+![VoxTell encodes the CT scan and Qwen3 4B encodes the finding. The decoder refines 3D boxes using both inputs.](./images/architecture.png)
+TIGER architecture. The lower panel shows one refinement layer. On the right, boxes from a selected layer are filtered by their presence scores. The retained boxes can filter existing masks, restrict segmentation to the ROI or serve as prompts.
 <!-- editor:block id="tiger-queries" type="paragraph" hidden="false" -->
-A frozen VoxTell encoder extracts CT features at two scales. A frozen Qwen3 4B encoder represents the text. Each of the 32 learnable queries reads the description, attends to the global CT features and samples local detail around its current reference box. Each decoder layer updates the box and predicts a presence score.
+The frozen VoxTell image encoder supplies two scales of CT features for the P4 global tokens and the P3 grid. The frozen Qwen3 4B encoder converts a fixed instruction and the finding into text tokens. Each of the 32 learnable queries combines text, global P4 features and local P3 features sampled around its reference box. At each layer, the decoder refines the boxes and predicts a presence score for each candidate. The 32 queries set an upper limit on the number of boxes per finding.
 <!-- editor:block id="tiger-objective" type="paragraph" hidden="false" -->
 Training balances the coverage of target voxels against the volume occupied by the box union. The ForeignMax loss also penalises the inclusion of annotated lesions unrelated to the current description.
 <!-- editor:section id="tiger-section-motivation" kind="standard" hidden="false" -->
-## Why the region matters
+## Local segmentation baselines
 <!-- editor:block id="tiger-baseline" type="paragraph" hidden="false" -->
 I evaluated public segmentation models locally on 200 ReXGroundingCT validation scans. HoloCT 8B and VoxTell achieved Dice scores of 24.97% and 23.91%. Regions derived from their predicted masks covered 36.88% and 44.38% of the target voxels, respectively. Lung masks covered more of the target but also included unrelated lesions.
+<!-- editor:section id="tiger-section-oracle" kind="standard" hidden="false" -->
+## Cropping with ground-truth boxes
+<!-- editor:block id="tiger-oracle-experiment" type="paragraph" hidden="false" -->
+To isolate the effect of cropping, I used boxes derived from the ground-truth masks, not boxes predicted by TIGER. The reference regions covered 100% of the target voxels. For nnU-Net, mean Dice was 34.38% with the tight ROI and 23.20% when the ROI retained 5% of the CT volume.
 <!-- editor:block id="tiger-ground-truth-cropping" type="image" hidden="false" -->
 ![Predictions from VoxTell, nnU-Net, MEDPSeg and ULS before and after cropping with ground-truth boxes.](./images/ground-truth-cropping.png)
-This reference experiment uses ground-truth boxes to show which false positives cropping can remove. TIGER predicts its own boxes from the scan and text.
+From top to bottom: VoxTell, nnU-Net, MEDPSeg and ULS. Pink marks ground truth, purple true positives, orange background false positives and cyan false positives on other annotated lesions. The plots compare the tight ROI with regions retaining 1%, 3% and 5% of the CT volume.
 <!-- editor:section id="tiger-section-localisation" kind="standard" hidden="false" -->
 ## Lesion coverage and CT volume
 <!-- editor:block id="tiger-coverage" type="paragraph" hidden="false" -->
-Across 13 pulmonary lesion categories on the ReXGroundingCT validation set, TIGER achieved **92.2% mean target lesion voxel coverage per finding** while retaining **5.68% of the CT volume** on average. Coverage measures the fraction of annotated target voxels inside the selected regions. Each finding has equal weight.
+On the ReXGroundingCT validation set, I evaluated TIGER across 13 pulmonary lesion categories. At layer 16, the predicted regions covered **92.2% of target lesion voxels per finding on average** and retained **5.68% of the CT volume** on average. In panel (c), Macro gives each finding equal weight. Pooled coverage (82.06%) counts target voxels across all findings together.
 <!-- editor:block id="tiger-layer-refinement" type="image" hidden="false" -->
 ![Coverage, volume retention and box statistics across 16 decoder layers, with CT examples at layers 1, 8 and 16.](./images/layer-refinement.png)
-Layer-wise refinement. The boxes concentrate around the lesions over successive layers. The curves also show how coverage changes with the selection threshold.
+(a) Mean coverage per finding (blue, left axis) and CT volume retained (pink, right axis). (b) Coverage versus CT volume retained, with curves coloured by layer. (c) Coverage, volume retention and box statistics for all 16 layers. (d) Blue boxes and outlines show the predicted ROIs at layers 1, 8 and 16. Pink marks the ground truth.
+<!-- editor:block id="tiger-case-comparison" type="paragraph" hidden="false" -->
+In the linear opacities example, layers 8 and 16 both covered the entire target, while CT retention fell from 1.89% to 0.71%. In the emphysema example, the same two layers retained 5.61% and 3.33% of the scan, but coverage also fell slightly, from 93.27% to 92.45%.
 <!-- editor:block id="tiger-multiple" type="paragraph" hidden="false" -->
 In a separate comparison on **110 scans with multiple lesions**, TIGER retained 5.421% of the volume and covered 89.18% of target voxels. The other-lesion inclusion rate was 38.11%, compared with 86.62% for TotalSegmentator and 87.87% for LungMask R231.
 <!-- editor:section id="tiger-section-text" kind="standard" hidden="false" -->

@@ -10,6 +10,7 @@ const hex = /^#[0-9a-f]{6}$/i;
 const safePath = /^(?![\\/]|.*(?:^|[\\/])\.\.(?:[\\/]|$))[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
 const safeUrl = /^(https:|mailto:)/;
 const projectPicture = z.string().regex(/^\.\/images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
+const sitePicture = z.string().regex(/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
 const mediaScale = z.number().int().min(10).max(200);
 const projectSchema = z.object({
   kind: z.enum(PROJECT_KINDS), category: z.string().min(1), title: z.string().min(1), shortTitle: z.string().min(1),
@@ -26,6 +27,8 @@ const blockSchema = z.discriminatedUnion('type', [markdownBlock('subheading'), m
 const sectionSchema = z.object({ id: z.string().regex(EDITOR_ID), kind: z.enum(['standard', 'contribution']), hidden: z.boolean(), title: z.string().min(1), blocks: z.array(blockSchema).min(1), pendingEditorIds: z.boolean().optional() }).strict();
 const researchSchema = z.object({
   title: z.string().min(1), summary: z.string().min(1), order: z.number().int().nonnegative(),
+  image: sitePicture.optional(), imageDark: sitePicture.optional(),
+  imageScale: mediaScale.optional(), imageScaleDark: mediaScale.optional(),
   status: z.enum([MANUSCRIPT_STATUS, 'Published', 'Under review']).optional(),
   authorship: z.string().min(1).optional(), authors: z.array(z.string().min(1)).optional(),
   venue: z.string().min(1).optional(), doi: z.string().regex(/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i).optional(),
@@ -33,7 +36,6 @@ const researchSchema = z.object({
 }).strict();
 const themeSchema = z.object({ text: z.string().regex(hex), background: z.string().regex(hex), surface: z.string().regex(hex), accent: z.string().regex(hex), focus: z.string().regex(hex).optional() }).strict();
 const linkSchema = z.object({ label: z.string().min(1), href: z.string().regex(safeUrl) }).strict();
-const sitePicture = z.string().regex(/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
 const backgrounds = {
   background: sitePicture.optional(), footer: sitePicture.optional(),
   story: z.record(z.string().regex(EDITOR_ID), sitePicture).optional(),
