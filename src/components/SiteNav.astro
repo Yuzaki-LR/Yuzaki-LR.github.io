@@ -2,6 +2,7 @@
 interface Props {
   site: {
     base: string;
+    experienceAnchor?: string;
     profile: { name: string; degree: string | null; institution: string | null };
     navigation: { label: string; href: string }[];
   };
@@ -16,7 +17,7 @@ const home = active === 'About';
 const links = [
   { label: 'About', cn: '关于', anchor: 'about', url: local },
   { label: 'Research', cn: '研究', anchor: 'research-heading', url: local + 'research/' },
-  { label: 'Experience', cn: '经历', anchor: 'experience', url: local + '#experience' },
+  ...(site.experienceAnchor ? [{ label: 'Experience', cn: '经历', anchor: site.experienceAnchor, url: local + '#' + site.experienceAnchor }] : []),
   { label: 'Projects', cn: '项目', anchor: 'projects-heading', url: local + 'projects/' },
 ];
 const initials = site.profile.name.trim().split(/\s+/).map(part => part[0]).join('');

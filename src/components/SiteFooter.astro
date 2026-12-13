@@ -1,14 +1,25 @@
 ---
-interface Props { chinese: boolean; profile: { name: string; degree: string | null; email: string | null }; base: string }
+import { imageScaleStyle } from '../lib/content/render-model.mjs';
+type FooterMedia = {footer?:string; scale?: {footer?:number}};
+interface Props { media?: FooterMedia & {dark?: FooterMedia}; chinese: boolean; profile: { name: string; degree: string | null; email: string | null }; base: string }
 import { zh } from '../lib/content/locale.mjs';
-const { profile, base, chinese } = Astro.props;
+import { toPublicAssetHref } from '../lib/content/asset-routes.mjs';
+const { profile, base, chinese, media } = Astro.props;
+const background = media?.footer
+  ? toPublicAssetHref({ kind: 'site', relativeSource: media.footer, base })
+  : base + 'images/experience/footer-whale.webp';
+const darkBackground = media?.dark?.footer;
 const updated = new Date();
 ---
 <footer class="mountain-footer">
-  <div class="mountain-stage">
-    <picture>
-      <img class="mountain-img" data-folder={`${base}images/experience/`} src={`${base}images/experience/footer-whale.webp`} alt="" loading="lazy" decoding="async" fetchpriority="low" />
+  <div class="mountain-stage" style={imageScaleStyle(media?.scale?.footer, media?.dark?.scale?.footer)}>
+    <picture data-media-theme={darkBackground ? 'light' : undefined}>
+      <img class="mountain-img" data-folder={media?.footer ? undefined : base + 'images/experience/'} src={background} alt="" loading="lazy" decoding="async" fetchpriority="low" />
     </picture>
+    {darkBackground && <picture data-media-theme="dark">
+      <img class="mountain-img" src={toPublicAssetHref({kind:'site', relativeSource:darkBackground, base})}
+        alt="" loading="lazy" decoding="async" fetchpriority="low" />
+    </picture>}
     <div class="mountain-content">
       <h2>{chinese ? '继续探索' : 'Keep Exploring'}</h2>
       <p class="mountain-sub">{profile.name}{profile.degree && ' · ' + (chinese ? zh(profile.degree) : profile.degree)}</p>
@@ -28,7 +39,7 @@ const updated = new Date();
   </div>
 </footer>
 <script>
-  const landscape = document.querySelector<HTMLImageElement>('.mountain-img');
+  const landscape = document.querySelector<HTMLImageElement>('.mountain-img[data-folder]');
   if (landscape?.dataset.folder) {
     const choices = ['footer-whale', 'footer-coast', 'footer-fjord', 'background-1440'];
     try {

@@ -41,6 +41,21 @@ function uniqueRecords(records, label) {
   for (const record of records) { const slug = slugOf(record?.slug); if (seen.has(slug)) fail(`duplicate slug in ${label}`); seen.add(slug); }
   return seen;
 }
+export function siteImageSources(site) {
+  const sources = [];
+  if (site.avatar.mode === 'image') sources.push(site.avatar.src);
+  if (site.media?.dark?.avatar) sources.push(site.media.dark.avatar);
+  for (const media of [site.media, site.media?.dark]) {
+    if (media?.background) sources.push(media.background);
+    if (media?.footer) sources.push(media.footer);
+    sources.push(...Object.values(media?.story ?? {}));
+  }
+  return new Set(sources);
+}
+export function projectThumbnailSources({thumbnail, thumbnailDark}) {
+  return [thumbnail, thumbnailDark].filter(Boolean);
+}
+
 function prepareDraft(draft, uploads) {
   if (!draft || typeof draft !== 'object') fail('candidate draft is required');
   for (const key of ['site', 'about', 'projects', 'research', 'images']) if (!(key in draft)) fail(`candidate draft requires ${key} collection`);
@@ -53,7 +68,14 @@ function prepareDraft(draft, uploads) {
   for (const image of draft.images) { const destination = imageDestination(image?.destination, projectSlugs); const key = windowsDestinationKey(destination); if (images.has(key)) fail('duplicate image destination'); images.set(key, { destination, bytes: bytesOf(image) }); }
   const replacement = new Set();
   for (const image of uploads) { const destination = imageDestination(image?.destination, projectSlugs); const key = windowsDestinationKey(destination); if (replacement.has(key)) fail('duplicate image destination'); replacement.add(key); const existing = images.get(key); if (existing && existing.destination !== destination) fail('duplicate image destination'); images.set(key, { destination, bytes: bytesOf(image) }); }
-  if (draft.site.avatar.mode === 'image' && !images.has(windowsDestinationKey(draft.site.avatar.src.slice('./'.length)))) fail('image avatar source is missing from candidate images');
+  for (const source of siteImageSources(draft.site)) {
+    if (!images.has(windowsDestinationKey(source.slice(2)))) fail(source === draft.site.avatar.src ? 'image avatar source is missing from candidate images' : 'site background is missing from candidate images');
+  }
+  for (const {slug, document} of draft.projects) {
+    for (const thumbnail of projectThumbnailSources(document.frontmatter)) {
+      if (!images.has(windowsDestinationKey(`projects/${slug}/${thumbnail.slice(2)}`))) fail('project thumbnail is missing from candidate images');
+    }
+  }
   const writes = [
     ['site.yml', stringify(draft.site)], ['pages/about.md', serializePageFile(draft.about)],
     ...draft.projects.map((record) => [`projects/${record.slug}/index.md`, serializeProjectFile({ ...record.document, slug: record.slug })]),

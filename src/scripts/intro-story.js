@@ -1,18 +1,111 @@
 // Adapted from w-r-s/w-r-s.github.io, assets/academic-glass.js (Meet me).
-(() => {
-  const story = document.querySelector('#intro-story');
-  const launcher = document.querySelector('#intro-play');
-  if (!story || !launcher) return;
+import { validStoryLink } from '../lib/content/story-settings.mjs';
+
+function append(parent, tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function buildDialog(story, model, preview) {
+  story.replaceChildren();
+  const sky = append(story,'div','intro-sky');
+  sky.setAttribute('aria-hidden','true');
+  append(sky,'canvas').id = 'intro-flock';
+  const header = append(story,'header');
+  append(header,'div','intro-track').setAttribute('aria-hidden','true');
+  const lang = append(header,'div','intro-lang');
+  lang.setAttribute('role','group');
+  lang.setAttribute('aria-label','介绍语言 / Language');
+  for (const [language, text, label] of [['zh-CN','中','中文'], ['en','EN','English']]) {
+    const button = append(lang,'button','',text);
+    button.lang = button.dataset.lang = language;
+    button.setAttribute('aria-label',label);
+  }
+  const close = append(header,'button');
+  close.dataset.action = 'close';
+  close.autofocus = true;
+  append(close,'b');
+  append(close,'span','','×').setAttribute('aria-hidden','true');
+
+  const scenes = append(story,'div','intro-scenes');
+  scenes.setAttribute('aria-live','polite');
+  scenes.setAttribute('aria-atomic','true');
+  function text(parent, tag, value) {
+    if (!value?.en && !value?.zh) return;
+    const el = append(parent,tag,'',value.en || value.zh);
+    el.dataset.zh = value.zh || value.en;
+  }
+  function link(parent,className,title,href) {
+    if (!title?.en && !title?.zh) return;
+    if (!href || !validStoryLink(href)) return text(parent,'span',title);
+    const anchor = append(parent,'a',className);
+    if (preview) {
+      anchor.setAttribute('aria-disabled','true');
+    } else if (href.startsWith('/')) {
+      anchor.href = model.base + href.slice(1);
+      anchor.dataset.zhHref = model.base + (href.startsWith('/zh/') ? '' : 'zh/') + href.slice(1);
+    } else anchor.href = href;
+    text(anchor,'span',title);
+    anchor.append(' ↗');
+  }
+  for (const slide of model.slides) {
+    const section = append(scenes,'section','work-scene');
+    section.hidden = true;
+    section.dataset.backdrop = slide.backdrop;
+    const {title,subtitle,body,items,action,href} = slide.content;
+    if (slide.photo) {
+      const image = append(section,'img');
+      image.src = slide.photo;
+      image.alt = '';
+      const zoom = (slide.photoScale ?? 100) / 100;
+      if (zoom !== 1) {
+        image.style.transform = 'scale(' + zoom + ')';
+        // Clip in pre-transform coordinates so the outer portrait stays circular.
+        if (zoom > 1) image.style.clipPath = 'circle(' + (50 / zoom) + '%)';
+      }
+    }
+    text(section,'h2',title);
+    text(section,'small',subtitle);
+    text(section,'p',body);
+    if (items.length) {
+      const list = append(section,'ul','intro-work');
+      for (const item of items) {
+        if (!item.title.en && !item.title.zh && !item.body.en && !item.body.zh) continue;
+        const row = append(list,'li');
+        if (item.title.en || item.title.zh) link(append(row,'h3'),'intro-project',item.title,item.href);
+        text(row,'p',item.body);
+      }
+    }
+    if (href) link(section,'intro-contact',action,href);
+  }
+  const footer = append(story,'div','intro-bottom');
+  append(footer,'div','intro-algorithm').setAttribute('aria-hidden','true');
+  const controls = append(footer,'div','intro-controls');
+  for (const [action, label] of [['prev','←'], ['pause','Pause'], ['next','→']]) {
+    append(controls,'button','',label).dataset.action = action;
+  }
+}
+
+// The editor uses the very same player in an isolated, non-navigating preview.
+export function playStory(story, model, {preview = false, startIndex = 0, dark = document.documentElement.dataset.theme === 'dark'} = {}) {
+  if (story.open || !model.slides.length) return;
+  // A visitor can change themes between plays. Never overwrite the light sources.
+  if (dark) model = {...model, slides:model.slides.map(slide => ({
+    ...slide, image:slide.imageDark ?? slide.image, photo:slide.photoDark ?? slide.photo,
+    imageScale:slide.imageScaleDark ?? slide.imageScale,
+    photoScale:slide.photoScaleDark ?? slide.photoScale,
+  }))};
+  const controller = new AbortController();
+  const { signal } = controller;
+  buildDialog(story,model,preview);
   const slides = [...story.querySelectorAll('.intro-scenes > section')];
-  const durations = slides.map(slide => Number(slide.dataset.seconds || 5) * 1000);
+  const durations = model.slides.map(slide => slide.seconds * 1000);
   const track = story.querySelector('.intro-track');
   const bars = slides.map(() => track.appendChild(document.createElement('i')));
-  const total = durations.reduce((sum, ms) => sum + ms, 0) / 1000;
-  const time = launcher.querySelector('time');
-  if (time) {
-    time.dateTime = 'PT' + total + 'S';
-    time.textContent = Math.floor(total/60) + ':' + String(total%60).padStart(2,'0');
-  }
+  const links = [...story.querySelectorAll('[data-zh-href]')].map(anchor => ({anchor,en:anchor.href}));
   const pause = story.querySelector('[data-action=pause]');
   const prev = story.querySelector('[data-action=prev]');
   const next = story.querySelector('[data-action=next]');
@@ -20,7 +113,7 @@
   let index, elapsed, last, tick, paused;
   const languageButtons = story.querySelectorAll('.intro-lang button');
   const copy = [...story.querySelectorAll('[data-zh]')].map(node => ({node, en:node.textContent}));
-  let chinese = document.documentElement.lang === 'zh-CN';
+  let chinese = model.chinese;
   function updateControls() {
     if (index !== undefined) labelScene();
     pause.textContent = paused ? (chinese ? '播放' : 'Play') : (chinese ? '暂停' : 'Pause');
@@ -31,9 +124,10 @@
   function setLanguage(lang) {
     chinese = lang === 'zh-CN';
     story.lang = lang;
-    story.setAttribute('aria-label', (chinese ? '认识 ' : 'Meet ') + story.dataset.name);
+    story.setAttribute('aria-label', (chinese ? '认识 ' : 'Meet ') + model.name);
     story.querySelector('[data-action=close] b').textContent = chinese ? '跳过' : 'Skip';
     for (const {node,en} of copy) node.textContent = chinese ? node.dataset.zh : en;
+    for (const {anchor,en} of links) anchor.href = chinese ? anchor.dataset.zhHref : en;
     languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
     updateControls();
   }
@@ -46,13 +140,20 @@
     const layer = document.createElement('div');
     layer.className = 'intro-backdrop';
     layer.dataset.backdrop = slide.dataset.backdrop;
+    layer.dataset.src = model.slides[i].image;
     layer.style.setProperty('--duration', durations[i] + 'ms');
+    const zoom = (model.slides[i].imageScale ?? 100) / 100;
+    if (zoom !== 1) {
+      // Compose with the animated CSS scale and pointer-driven translate.
+      layer.style.transform = 'scale(' + zoom + ')';
+      layer.style.backgroundPosition = 'center';
+    }
     sky.insertBefore(layer, canvas);
     return layer;
   });
   function loadBackdrop(layer) {
     if (!layer || layer.style.getPropertyValue('--image')) return;
-    const url = new URL(story.dataset.base + 'images/experience/intro-' + layer.dataset.backdrop + '.webp', document.baseURI);
+    const url = new URL(layer.dataset.src, document.baseURI);
     layer.style.setProperty('--image', 'url("' + url.href + '")');
   }
   const ctx = canvas.getContext('2d');
@@ -387,7 +488,7 @@
     galaxies: [swarmScene, '粒子群优化', 'Particle Swarm Optimization'],
     horizon: [networkScene, '力导向图', 'Force-Directed Graph'],
   };
-  const scenes = slides.map(slide => effects[slide.dataset.backdrop]);
+  const scenes = model.slides.map(slide => effects[slide.effect] ?? [() => null, '', '']);
   const caption = story.querySelector('.intro-algorithm');
   function labelScene() {
     const [,zh,en] = scenes[index];
@@ -397,6 +498,7 @@
   function startScene() {
     if (!ctx || !width) return;
     pointer=pulse=null;
+    ctx.clearRect(0,0,width,height);
     scene=scenes[index][0]();
     drawScene(0);
   }
@@ -406,7 +508,7 @@
     ctx.save();
     scene.draw(dt);
     ctx.restore();
-    if (slides[index].dataset.backdrop === 'dawn') return;
+    if (model.slides[index].effect === 'dawn') return;
     // Fade behind the text and controls, preserving the simulation underneath.
     ctx.save();
     ctx.globalCompositeOperation='destination-out';
@@ -431,14 +533,15 @@
       sky.style.setProperty('--sky-x', (width/2-pointer.x)*.014+'px');
       sky.style.setProperty('--sky-y', (height/2-pointer.y)*.014+'px');
     }
-  });
+  }, {signal});
   story.addEventListener('pointerdown', e => {
     if (!paused && !reduced.matches && !e.target.closest('button,a')) scene?.tap(point(e));
-  });
-  story.addEventListener('pointerleave', () => { pointer=null; });
-  story.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer=null; });
-  story.addEventListener('pointercancel', () => { pointer=null; });
-  new ResizeObserver(resizeSky).observe(canvas);
+  }, {signal});
+  story.addEventListener('pointerleave', () => { pointer=null; }, {signal});
+  story.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer=null; }, {signal});
+  story.addEventListener('pointercancel', () => { pointer=null; }, {signal});
+  const observer = new ResizeObserver(resizeSky);
+  observer.observe(canvas);
 
   function paint() {
     bars.forEach((bar,i) => bar.style.setProperty('--done', i < index ? 1 : i > index ? 0 : elapsed / durations[index]));
@@ -478,16 +581,9 @@
     last = performance.now();
     if (!paused) tick = requestAnimationFrame(advance);
   }
-  launcher.onclick = () => {
-    setLanguage(chinese ? 'zh-CN' : 'en');
-    show(0);
-    story.showModal();
-    resizeSky();
-    setPaused(reduced.matches);
-  };
   reduced.addEventListener('change', () => {
     if (story.open && reduced.matches) setPaused(true);
-  });
+  }, {signal});
   story.querySelector('[data-action=close]').onclick = () => story.close();
   story.querySelectorAll('.intro-scenes a').forEach(link => {
     link.addEventListener('focus', () => setPaused(true));
@@ -504,16 +600,25 @@
       e.preventDefault();
       show(index + (e.key === 'ArrowLeft' ? -1 : 1));
     }
-  });
+  }, {signal});
   story.onclose = () => {
+    controller.abort();
+    observer.disconnect();
     cancelAnimationFrame(tick);
     pointer = pulse = null;
     width = height = 0;
     scene = null;
     planes.length = 0;
     canvas.width = canvas.height = 0;
+    story.replaceChildren();
+    story.onclose = null;
   };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && story.open) setPaused(true);
-  });
-})();
+  }, {signal});
+  setLanguage(chinese ? 'zh-CN' : 'en');
+  show(startIndex);
+  story.showModal();
+  resizeSky();
+  setPaused(reduced.matches);
+}

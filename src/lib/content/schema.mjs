@@ -1,3 +1,5 @@
+import { validateHome, homeError } from './home-sections.mjs';
+import { assertStory, defaultStory, storyError } from './story-settings.mjs';
 import { z } from 'zod';
 import { CONTRIBUTION_TITLE, EDITOR_ID, MANUSCRIPT_STATUS, PROJECT_KINDS } from './types.mjs';
 import { parseImageBlock } from './image-block.mjs';
@@ -7,10 +9,14 @@ export { relativeLuminance, contrastRatio, validateThemeContrast } from './contr
 const hex = /^#[0-9a-f]{6}$/i;
 const safePath = /^(?![\\/]|.*(?:^|[\\/])\.\.(?:[\\/]|$))[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
 const safeUrl = /^(https:|mailto:)/;
+const projectPicture = z.string().regex(/^\.\/images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
+const mediaScale = z.number().int().min(10).max(200);
 const projectSchema = z.object({
   kind: z.enum(PROJECT_KINDS), category: z.string().min(1), title: z.string().min(1), shortTitle: z.string().min(1),
   summary: z.string().min(1), role: z.string().min(1), methods: z.array(z.string().min(1)).min(1), featured: z.boolean(),
   order: z.number().int().nonnegative(), date: z.string().min(1).optional(), status: z.string().min(1).optional(),
+  thumbnail: projectPicture.optional(), thumbnailDark: projectPicture.optional(),
+  thumbnailScale: mediaScale.optional(), thumbnailScaleDark: mediaScale.optional(),
   download: z.object({ url: z.url().refine(value => value.startsWith('https://')), label: z.string().min(1).max(120), version: z.string().max(120), instructions: z.string().max(12000) }).strict().optional(),
 }).strict();
 const editorFields = { id: z.string().regex(EDITOR_ID), hidden: z.boolean(), edited: z.boolean().optional(), pendingEditorIds: z.boolean().optional(), width: z.number().int().min(10).max(100).optional(), align: z.enum(['left','center','right']).optional(), fontSize: z.number().int().min(12).max(36).optional() };
@@ -27,7 +33,24 @@ const researchSchema = z.object({
 }).strict();
 const themeSchema = z.object({ text: z.string().regex(hex), background: z.string().regex(hex), surface: z.string().regex(hex), accent: z.string().regex(hex), focus: z.string().regex(hex).optional() }).strict();
 const linkSchema = z.object({ label: z.string().min(1), href: z.string().regex(safeUrl) }).strict();
+const sitePicture = z.string().regex(/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
+const backgrounds = {
+  background: sitePicture.optional(), footer: sitePicture.optional(),
+  story: z.record(z.string().regex(EDITOR_ID), sitePicture).optional(),
+  scale: z.object({
+    background: mediaScale.optional(), footer: mediaScale.optional(), avatar: mediaScale.optional(),
+    story: z.record(z.string().regex(EDITOR_ID), mediaScale).optional(),
+  }).strict().optional(),
+};
 const siteSchema = z.object({
+  home: z.object({}).passthrough().optional(),
+  story: z.object({}).passthrough().optional(),
+  media: z.object({
+    ...backgrounds,
+    dark: z.object({ ...backgrounds, avatar: sitePicture.optional() }).strict().optional(),
+  }).strict().optional(),
+  translations: z.record(z.string().regex(/^(?:profile|about|projects|research):[a-zA-Z0-9:-]{1,200}$/),
+    z.object({en:z.string(),zh:z.string()}).strict()).optional(),
   name: z.string().min(1), degree: z.string().min(1).nullable().optional(), institution: z.string().min(1).nullable().optional(),
   email: z.email().nullable().optional(), intro: z.string().min(1), interests: z.array(z.string().min(1)),
   avatar: z.object({ mode: z.enum(['initials', 'hidden', 'image']), src: z.string().optional(), alt: z.string().min(1).optional() }).strict(),
@@ -72,6 +95,16 @@ export function validateResearch(document) { checked(researchSchema, document.fr
 export function validatePage(document) { validateSections(document); return document; }
 export function validateSite(site) {
   checked(siteSchema, site, 'site configuration is invalid');
+  validateHome(site.home);
+  if (site.story !== undefined) assertStory(site.story);
+  const incomplete = homeError(site.home) || storyError(site.story ?? defaultStory);
+  if (incomplete) fail(incomplete);
+  const scenes = new Set((site.story ?? defaultStory).slides.map(slide => slide.id));
+  for (const media of [site.media, site.media?.dark]) {
+    for (const settings of [media, media?.scale]) {
+      if (Object.keys(settings?.story ?? {}).some(id => !scenes.has(id))) fail('unknown story background');
+    }
+  }
   validateThemeContrast(site.theme);
   if (site.avatar.mode === 'image' && !site.avatar.src) fail('image avatar requires a content-local source');
   if (site.avatar.mode !== 'image' && site.avatar.src) fail('non-image avatar cannot define a source');

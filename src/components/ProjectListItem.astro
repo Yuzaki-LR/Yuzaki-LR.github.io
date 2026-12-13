@@ -1,11 +1,10 @@
 ---
-import { parseImageBlock } from '../lib/content/image-block.mjs';
-import { toPublicAssetHref, toResponsiveAssetHref } from '../lib/content/asset-routes.mjs';
+import { imageScaleStyle, projectCovers } from '../lib/content/render-model.mjs';
 import type { ComponentProps } from 'astro/types';
 import type ProjectDocument from './ProjectDocument.astro';
 
 interface Props {
-  project: ComponentProps<typeof ProjectDocument>['project'] & { frontmatter: {kind: string; shortTitle: string} };
+  project: ComponentProps<typeof ProjectDocument>['project'] & { frontmatter: {kind: string; shortTitle: string; thumbnail?: string; thumbnailDark?: string; thumbnailScale?:number; thumbnailScaleDark?:number} };
   headingLevel: 'h2' | 'h3';
   base: string;
   chinese: boolean;
@@ -14,15 +13,13 @@ interface Props {
 const { project, headingLevel: Heading, base, chinese, detailed } = Astro.props;
 const data = project.frontmatter;
 const href = base + (chinese ? 'zh/' : '') + 'projects/' + project.slug + '/';
-const first = project.sections.filter(s => !s.hidden).flatMap(s => s.blocks).find(b => !b.hidden && b.type === 'image');
-const image = parseImageBlock(first?.markdown);
-const asset = image && { slug: project.slug, relativeSource: image.source, base };
+const covers = projectCovers(project, base);
 ---
-<article class:list={['project-row paper-row', { 'no-figure': !asset }]} data-kind={data.kind}>
-  {image && asset && <a class="zoom-figure" href={toPublicAssetHref({kind:'project', ...asset})} data-image-viewer aria-label={(chinese ? '放大图片 · ' : 'Enlarge image · ') + data.shortTitle}>
-    <img loading="lazy" decoding="async" src={toResponsiveAssetHref({...asset, width:480})} alt={image.alt === 'Image' ? image.caption ?? data.shortTitle : image.alt} />
+<article style={imageScaleStyle(data.thumbnailScale, data.thumbnailScaleDark)} class:list={['project-row paper-row', { 'no-figure': !covers.length, 'dark-figure-only': covers[0]?.theme === 'dark' }]} data-kind={data.kind}>
+  {covers.map(cover => <a class="zoom-figure" data-media-theme={cover.theme} href={cover.href} data-image-viewer aria-label={(chinese ? '放大图片 · ' : 'Enlarge image · ') + data.shortTitle}>
+    <img loading="lazy" decoding="async" src={cover.src} alt={cover.alt} />
     <span aria-hidden="true">⤢</span>
-  </a>}
+  </a>)}
   <div class="project-info">
     <Heading><a class="paper-title" href={href}>{data.title}</a></Heading>
     <p class="project-category">{data.category} <span aria-hidden="true">·</span> {data.methods[0]}</p>

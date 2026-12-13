@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import * as nodeFs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseSiteYaml } from './bundle.mjs';
+import { parseSiteYaml, projectThumbnailSources, siteImageSources } from './bundle.mjs';
 import { parsePageFile } from './page-file.mjs';
 import { parseProjectFile } from './project-file.mjs';
 import { parseResearchFile } from './research-file.mjs';
@@ -40,21 +40,22 @@ async function regularFile(root, relative, message, io) {
   if (!stat.isFile() || stat.isSymbolicLink()) fail(message);
   return resolved;
 }
-function imageSources(document) {
-  return document.sections.flatMap((section) => section.blocks)
+export function projectImageSources(document) {
+  const sources = document.sections.flatMap((section) => section.blocks)
     .filter((block) => block.type === 'image')
     .map((block) => parseImageBlock(block.markdown)?.source);
+  sources.push(...projectThumbnailSources(document.frontmatter));
+  return new Set(sources);
 }
 async function loadProjectImages(root, slug, document, io) {
   const images = [];
-  for (const source of imageSources(document)) {
+  for (const source of projectImageSources(document)) {
     let name;
     try { name = parseAssetName(source); } catch { fail('project image must be a content-local PNG'); }
     const sourcePath = await regularFile(root, `projects/${slug}/images/${name}`, 'project image escapes content root', io);
     const bytes = await io.readFile(sourcePath);
     if (!bytes.subarray(0, pngSignature.length).equals(pngSignature)) fail('project image is not a PNG');
-    const previous = images.find((image) => image.name === name);
-    if (!previous) images.push({ kind: 'project', slug, name, relativeSource: source, sourcePath, bytes, sha256: createHash('sha256').update(bytes).digest('hex') });
+    images.push({ kind: 'project', slug, name, relativeSource: source, sourcePath, bytes, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
   return images;
 }
@@ -122,13 +123,13 @@ export async function loadSiteRepository({ contentRoot, io = nodeFs } = {}) {
   validatePage(about);
   const [projects, research, manifest] = await Promise.all([loadProjectRecords(root, io), loadResearch(root, io), computeRepositoryManifest(root, { io })]);
   const images = projects.flatMap((project) => project.images);
-  if (site.avatar.mode === 'image') {
-    const source = site.avatar.src;
+  for (const source of siteImageSources(site)) {
+    const label = source === site.avatar.src || source === site.media?.dark?.avatar ? 'site avatar' : 'site background';
     let name;
-    try { name = parseAssetName(source, 'site'); } catch { fail('site avatar must be a content-local PNG'); }
-    const sourcePath = await regularFile(root, `site-images/${name}`, 'site avatar escapes content root', io);
+    try { name = parseAssetName(source, 'site'); } catch { fail(label + ' must be a content-local PNG'); }
+    const sourcePath = await regularFile(root, `site-images/${name}`, label + ' escapes content root', io);
     const bytes = await io.readFile(sourcePath);
-    if (!bytes.subarray(0, pngSignature.length).equals(pngSignature)) fail('site avatar is not a PNG');
+    if (!bytes.subarray(0, pngSignature.length).equals(pngSignature)) fail(label + ' is not a PNG');
     images.push({ kind: 'site', name, relativeSource: source, sourcePath, bytes, sha256: createHash('sha256').update(bytes).digest('hex') });
   }
   return { root, site, about, projects, research, images, manifest };

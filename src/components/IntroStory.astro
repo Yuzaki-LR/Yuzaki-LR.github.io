@@ -1,106 +1,37 @@
 ---
 /* Adapted from the “Meet me” introduction in https://github.com/w-r-s/w-r-s.github.io */
+import { resolveStory } from '../lib/content/story-settings.mjs';
 interface Props {
   chinese: boolean;
-  site: {
-    base: string;
-    profile: {
-      name: string;
-      intro: string;
-      degree?: string | null;
-      institution?: string | null;
-      email?: string | null;
-      avatar: { mode: string; src?: string };
-      interests: string[];
-    };
-    about: { currentDirection: string };
-    research: Array<{ title: string; status?: string; authorship?: string; summary: string }>;
-  };
-  projects: Array<{
-    slug: string;
-    document: { frontmatter: { featured: boolean; shortTitle: string; methods: string[] } };
-  }>;
+  site: { base: string; profile: { name: string } };
+  siteZh?: Props['site'];
+  projects: Array<{slug:string}>;
+  projectsZh?: Props['projects'];
 }
-
-const { site, projects, chinese } = Astro.props;
-const { profile } = site;
-const selected = projects.filter(({ document }) => document.frontmatter.featured);
-const manuscript = site.research.find(entry => entry.status === 'Published') ?? site.research[0];
-const degree = [profile.degree, profile.institution].filter(Boolean).join(' · ');
-const interests = profile.interests.join(' · ');
-
-import { zh } from '../lib/content/locale.mjs';
-const translatedList = (list: string[]) => list.map(zh).join(' · ');
+const model = resolveStory(Astro.props);
 ---
+{model.enabled && <dialog id="intro-story" data-story={JSON.stringify(model)}></dialog>}
 
-<dialog id="intro-story" lang="en" aria-label={`Meet ${profile.name}`} data-name={profile.name} data-base={site.base}>
-  <div class="intro-sky" aria-hidden="true"><canvas id="intro-flock"></canvas></div>
-  <header>
-    <div class="intro-track" aria-hidden="true"></div>
-    <div class="intro-lang" role="group" aria-label="介绍语言 / Language">
-      <button type="button" data-lang="zh-CN" lang="zh-CN" aria-label="中文" aria-pressed="false">中</button>
-      <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-    </div>
-    <button type="button" data-action="close" autofocus><b>Skip</b> <span aria-hidden="true">×</span></button>
-  </header>
-
-  <div class="intro-scenes" aria-live="polite" aria-atomic="true">
-    <section class="work-scene" data-backdrop="dawn" data-seconds="9">
-      {profile.avatar.mode === 'image' && profile.avatar.src && <img src={profile.avatar.src} alt="" width="88" height="88" />}
-      <h2>{profile.name}</h2>
-      {degree && <small data-zh={translatedList([profile.degree || '', profile.institution || ''].filter(Boolean))}>{degree}</small>}
-      <p data-zh={zh(profile.intro)}>{profile.intro}</p>
-    </section>
-    {selected.length > 0 && <section class="work-scene" data-backdrop="hospital" data-seconds="13" hidden>
-      <h2 data-zh="精选项目">Selected projects</h2>
-      <ul class="intro-work">
-        {selected.map(({ slug, document: { frontmatter } }) => (
-          <li>
-            <h3><a class="intro-project" href={`${site.base}${chinese ? "zh/" : ""}projects/${slug}/`}><span data-zh={zh(frontmatter.shortTitle)}>{frontmatter.shortTitle}</span> ↗</a></h3>
-            <p data-zh={translatedList(frontmatter.methods)}>{frontmatter.methods.join(' · ')}</p>
-          </li>
-        ))}
-      </ul>
-    </section>}
-    {manuscript && <section class="work-scene" data-backdrop="life" data-seconds="13" hidden>
-      {manuscript.authorship && <small data-zh={zh(manuscript.authorship)}>{manuscript.authorship}</small>}
-      <h2 data-zh={zh(manuscript.title)}>{manuscript.title}</h2>
-      <p data-zh={zh(manuscript.summary)}>{manuscript.summary}</p>
-      {manuscript.status && <p data-zh={zh(manuscript.status)}>{manuscript.status}</p>}
-    </section>}
-    {(interests || site.about.currentDirection) && <section class="work-scene" data-backdrop="galaxies" data-seconds="10" hidden>
-      <h2 data-zh="研究兴趣">Research interests</h2>
-      {interests && <p data-zh={translatedList(profile.interests)}>{interests}</p>}
-      {site.about.currentDirection && <p data-zh={zh(site.about.currentDirection)}>{site.about.currentDirection}</p>}
-    </section>}
-    <section class="work-scene" data-backdrop="horizon" data-seconds="7" hidden>
-      <h2 data-zh="继续探索">Keep exploring.</h2>
-      {profile.email
-        ? <a class="intro-contact" href={`mailto:${profile.email}`}><span data-zh="邮件联系">Get in touch</span> ↗</a>
-        : <a class="intro-contact" href={`${site.base}projects/`}><span data-zh="浏览项目">Explore projects</span> ↗</a>}
-    </section>
-  </div>
-
-  <div class="intro-bottom">
-    <div class="intro-algorithm" aria-hidden="true"></div>
-    <div class="intro-controls">
-      <button type="button" data-action="prev" aria-label="Previous slide">←</button>
-      <button type="button" data-action="pause">Pause</button>
-      <button type="button" data-action="next" aria-label="Next slide">→</button>
-    </div>
-  </div>
-</dialog>
-
-<style>
+<style is:global>
   #intro-story .intro-scenes h2 { max-width: 31ch; margin-inline: auto; }
   #intro-story .intro-scenes h2 + small { margin: 1rem auto 0; line-height: 1.6; }
   #intro-story:lang(zh) small { letter-spacing: normal; }
   #intro-story .intro-scenes { overflow-wrap: anywhere; }
+  #intro-story .intro-scenes :is(h2,h3,small,p) { white-space: pre-line; }
   #intro-story .intro-sky { background: radial-gradient(ellipse at 85% 95%, #315071, #172a46 48%, #071222 80%); }
   #intro-story .intro-sky::after { background: radial-gradient(ellipse 570px 390px at center, #050d1cd9, #07122233); }
   #intro-story .intro-work a.intro-project { white-space: normal; }
+  #intro-story .work-scene img { display: block; margin: 0 auto .7rem; width: clamp(56px,10vh,84px); height: clamp(56px,10vh,84px); }
   @media (prefers-reduced-motion: reduce) {
     #intro-story .intro-scenes section { animation: none; }
   }
 </style>
-<script src="../scripts/intro-story.js"></script>
+<script>
+  import { playStory } from '../scripts/intro-story.js';
+  const dialog = document.querySelector<HTMLDialogElement>('#intro-story');
+  const launcher = document.querySelector<HTMLButtonElement>('#intro-play');
+  if (dialog && launcher && dialog.dataset.story) {
+    const model = JSON.parse(dialog.dataset.story);
+    launcher.addEventListener('click', () => playStory(dialog, model));
+  }
+</script>

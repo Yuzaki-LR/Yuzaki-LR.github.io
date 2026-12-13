@@ -1,4 +1,6 @@
-import { toPublicAssetHref } from './asset-routes.mjs';
+import { homeContent } from './home-sections.mjs';
+import { toPublicAssetHref, toResponsiveAssetHref } from './asset-routes.mjs';
+import { parseImageBlock } from './image-block.mjs';
 export function withBase(base, href = '/') { const root = !base || base === '/' ? '/' : `/${base.replace(/^\/+|\/+$/g, '')}/`; return href === '/' ? root : `${root}${href.replace(/^\//, '')}`; }
 export function internalHref(base, href) { return typeof href === 'string' && href.startsWith('/') ? withBase(base, href) : href; }
 function publicLinks(links) {
@@ -7,11 +9,52 @@ function publicLinks(links) {
     ...(links.custom ?? []).map(({ label, href }) => [label, href]),
   ].filter(([, href]) => typeof href === 'string' && href.length).map(([label, href]) => ({ label, href }));
 }
+// Independent of file selection: a shared image can have a different night scale.
+export function imageScaleStyle(day = 100, night = day) {
+  if (day === 100 && night === 100) return undefined;
+  return `--zoom-light:${day / 100};--zoom-dark:${night / 100}`;
+}
+
+// A single shared cover by default. When overridden, each preview and its
+// full-resolution link stay together as one theme-specific element.
+export function projectCovers(project, base) {
+  if (!project) return [];
+  const { slug, sections, frontmatter: data } = project;
+  const images = sections.filter(section => !section.hidden)
+    .flatMap(section => section.blocks)
+    .filter(block => !block.hidden && block.type === 'image')
+    .map(block => parseImageBlock(block.markdown)).filter(Boolean);
+  const covers = [];
+  function add(relativeSource, theme) {
+    if (!relativeSource) return;
+    const image = images.find(item => item.source === relativeSource);
+    const asset = { slug, relativeSource, base };
+    covers.push({
+      theme,
+      src: toResponsiveAssetHref({ ...asset, width: 480 }),
+      href: toPublicAssetHref({ ...asset, kind: 'project' }),
+      alt: image?.alt && image.alt !== 'Image' ? image.alt : image?.caption ?? data.shortTitle,
+    });
+  }
+  add(data.thumbnail ?? images[0]?.source, data.thumbnailDark ? 'light' : undefined);
+  add(data.thumbnailDark, 'dark');
+  return covers;
+}
 export function toPublicSiteModel(repository, { base = '/' } = {}) {
   const { site, about } = repository;
-  const currentDirection = about.sections.flatMap((section) => section.blocks).find((block) => block.type === 'paragraph' && !block.hidden)?.markdown ?? '';
+  const currentDirection = about.sections.filter(section => !section.hidden).flatMap((section) => section.blocks).find((block) => block.type === 'paragraph' && !block.hidden)?.markdown ?? '';
+  const {experience, education, awards} = homeContent(site.home,site);
   return {
-    profile: { name: site.name, degree: site.degree ?? null, institution: site.institution ?? null, email: site.email ?? null, intro: site.intro, interests: site.interests, avatar: site.avatar.mode === 'image' ? { ...site.avatar, src: toPublicAssetHref({ kind: 'site', relativeSource: site.avatar.src, base }) } : site.avatar, links: publicLinks(site.links) },
+    home: site.home, story: site.story, media: site.media,
+    experienceAnchor: experience.length ? 'experience' : education.length ? 'education' : awards.length ? 'awards' : undefined,
+    profile: {
+      name: site.name, degree: site.degree ?? null, institution: site.institution ?? null,
+      email: site.email ?? null, intro: site.intro, interests: site.interests,
+      avatar: site.avatar.mode === 'image' ? { ...site.avatar, src: toPublicAssetHref({ kind: 'site', relativeSource: site.avatar.src, base }) } : site.avatar,
+      avatarScale: imageScaleStyle(site.media?.scale?.avatar, site.media?.dark?.scale?.avatar),
+      avatarDark: site.media?.dark?.avatar ? toPublicAssetHref({ kind: 'site', relativeSource: site.media.dark.avatar, base }) : undefined,
+      links: publicLinks(site.links),
+    },
     navigation: site.navigation.map((item) => ({ ...item, href: withBase(base, item.href) })),
     base: withBase(base),
     theme: { ...site.theme, focus: site.theme.focus ?? site.theme.accent },

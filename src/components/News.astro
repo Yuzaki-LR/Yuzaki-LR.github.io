@@ -1,0 +1,26 @@
+---
+import { homeContent, defaultHome } from '../lib/content/home-sections.mjs';
+
+interface Props {
+  chinese: boolean;
+  local: string;
+  home?: typeof defaultHome;
+}
+
+const { home, chinese, local } = Astro.props;
+const { news } = homeContent(home, {}, chinese, local);
+---
+{news.length > 0 && <section class="reading-section" id="news">
+  <div class="section-line"><h2>{chinese ? '近况' : 'News'}</h2></div>
+  <ul class="updates">
+    {news.map(item => <li class="news-entry">
+      <span class="news-date-badge">{item.date}</span>
+      <span class="news-label">{item.before}{item.href && <a href={item.href}>{item.anchor}</a>}{item.after}</span>
+    </li>)}
+  </ul>
+</section>}
+
+<style>
+  #academic-content #news .news-date-badge { white-space: normal; }
+  #academic-content #news .news-label { white-space: pre-line; }
+</style>

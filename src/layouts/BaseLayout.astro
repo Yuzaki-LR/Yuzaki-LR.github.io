@@ -2,7 +2,11 @@
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import ImageViewer from '../components/ImageViewer.astro';
+import { toPublicAssetHref } from '../lib/content/asset-routes.mjs';
+import { imageScaleStyle } from '../lib/content/render-model.mjs';
 import '../styles/global.css';
+
+type Media = {background?: string; footer?: string; scale?: {background?: number; footer?: number}};
 
 interface Props {
   title: string;
@@ -11,6 +15,8 @@ interface Props {
   description: string;
   site: {
     base: string;
+    media?: Media & {dark?: Media};
+    experienceAnchor?: string;
     profile: { name: string; intro: string; degree: string | null; institution: string | null; email: string | null; interests: string[]; avatar: { mode: 'initials' | 'hidden' | 'image'; src?: string; alt?: string }; links: { label: string; href: string }[] };
     navigation: { label: string; href: string }[];
     theme: { background: string; surface: string; text: string; accent: string; focus: string };
@@ -19,6 +25,9 @@ interface Props {
 }
 
 const { title, description, site, activeNav, chinese = false, path = '' } = Astro.props;
+const background = site.media?.background;
+const darkBackground = site.media?.dark?.background;
+const backgroundScale = imageScaleStyle(site.media?.scale?.background, site.media?.dark?.scale?.background);
 const en = site.base + (path ? path + '/' : '');
 const cn = site.base + 'zh/' + (path ? path + '/' : '');
 const alternate = chinese ? en : cn;
@@ -54,6 +63,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
   </head>
   <body style={`--background:${site.theme.background};--surface:${site.theme.surface};--text:${site.theme.text};--accent:${site.theme.accent};--focus:${site.theme.focus};`}>
     <a class="skip-link" href="#main-content">{chinese ? '跳至正文' : 'Skip to main content'}</a>
+    {background && <img class="page-backdrop" style={backgroundScale} data-media-theme={darkBackground ? 'light' : undefined}
+      src={toPublicAssetHref({kind:'site', relativeSource:background, base:site.base})}
+      loading={darkBackground ? 'lazy' : 'eager'} alt="" aria-hidden="true"/>}
+    {darkBackground && <img class="page-backdrop" style={backgroundScale} data-media-theme="dark"
+      src={toPublicAssetHref({kind:'site', relativeSource:darkBackground, base:site.base})}
+      loading="lazy" alt="" aria-hidden="true"/>}
     <canvas id="whale-water" aria-hidden="true"></canvas>
     <div class="reading-progress" aria-hidden="true"></div>
     <SiteNav site={site} active={activeNav} chinese={chinese} alternate={alternate} />
@@ -63,7 +78,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
     <button type="button" id="backToTop" aria-label={chinese ? '回到顶部' : 'Back to top'}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16" /></svg>
     </button>
-    <SiteFooter profile={site.profile} base={site.base} chinese={chinese} />
+    <SiteFooter media={site.media} profile={site.profile} base={site.base} chinese={chinese} />
     <ImageViewer chinese={chinese} />
     <script>
       import '../scripts/academic-glass.js';

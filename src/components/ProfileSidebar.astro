@@ -1,5 +1,4 @@
 ---
-import { zh } from '../lib/content/locale.mjs';
 import { renderSafeMarkdown } from '../lib/content/safe-render.mjs';
 
 interface Props {
@@ -7,24 +6,32 @@ interface Props {
     name: string; intro: string; degree: string | null; institution: string | null;
     email: string | null; interests: string[];
     avatar: { mode: 'initials' | 'hidden' | 'image'; src?: string; alt?: string };
+    avatarDark?: string;
+    avatarScale?: string;
     links: { label: string; href: string }[];
   };
+  schoolAnchor?: string;
+  story: {enabled:boolean; label:string; duration:number};
   direction: string;
   chinese: boolean;
   base: string;
 }
-const { profile, direction, chinese, base } = Astro.props;
+const { profile, direction, chinese, base, story, schoolAnchor } = Astro.props;
 const initials = profile.name.trim().split(/\s+/).map(part => part[0]).join('');
-const intro: string = chinese ? zh(profile.intro) : profile.intro;
-const school = chinese ? zh(profile.institution) : profile.institution;
+const dayOnly = profile.avatarDark ? 'light' : undefined;
+const intro: string = profile.intro;
+const school = profile.institution;
 const schoolIndex = school ? intro.indexOf(school) : -1;
 const email = profile.email;
 ---
 <section id="about" class="profile" aria-labelledby="profile-name">
   <aside>
-    <div class:list={['portrait-frame', { 'no-portrait': profile.avatar.mode === 'hidden' }]}>
-      {profile.avatar.mode === 'initials' && <div class="initials-art" aria-hidden="true"><span>{initials}</span></div>}
-      {profile.avatar.mode === 'image' && <img width="400" height="400" src={profile.avatar.src} alt={profile.avatar.alt ?? profile.name} />}
+    <div style={profile.avatarScale} class:list={['portrait-frame', { 'no-portrait': profile.avatar.mode === 'hidden' && !profile.avatarDark, 'dark-portrait-only': profile.avatar.mode === 'hidden' && profile.avatarDark }]}>
+      {profile.avatar.mode === 'initials' && <div class="initials-art" data-media-theme={dayOnly} aria-hidden="true"><span>{initials}</span></div>}
+      {profile.avatar.mode === 'image' && <img width="400" height="400" data-media-theme={dayOnly}
+        loading={dayOnly ? 'lazy' : 'eager'} src={profile.avatar.src} alt={profile.avatar.alt ?? profile.name} />}
+      {profile.avatarDark && <img width="400" height="400" data-media-theme="dark" loading="lazy"
+        src={profile.avatarDark} alt={profile.avatar.alt ?? profile.name} />}
       {(email || profile.links.length > 0) && <nav class="portrait-dock" aria-label={chinese ? '联系方式' : 'Contact and profiles'}>
         {email && <a id="email-copy" href={'mailto:' + email} aria-label={chinese ? '复制邮箱' : 'Copy email'} data-hint={chinese ? '复制邮箱' : 'Copy email'}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
@@ -45,31 +52,31 @@ const email = profile.email;
     <div class="profile-meta">
       {email && <a href={'mailto:' + email}>{email}</a>}
       <span id="copy-feedback" role="status"></span>
-      <div class="intro-launch">
+      {story.enabled && <div class="intro-launch">
     <button id="intro-play" type="button" aria-haspopup="dialog" aria-controls="intro-story">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="12" fill="currentColor"/>
         <path fill="var(--page)" d="M9.4 7.9a.65.65 0 0 1 1-.55l6.25 4.1a.65.65 0 0 1 0 1.1l-6.25 4.1a.65.65 0 0 1-1-.55Z"/>
       </svg>
-      <span>{chinese ? '认识我' : 'Meet me'}</span>
+      <span>{story.label}</span>
       <span class="intro-line" aria-hidden="true">
         <svg viewBox="0 0 64 22" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path vector-effect="non-scaling-stroke" d="M-64 11 h12 q2 0 3-2 t3 0 q1 2 3 2 h3 l2 3 3-12 4 16 3-7 h4 c3 0 3-3.5 6-3.5 s3 3.5 6 3.5 h12 h12 q2 0 3-2 t3 0 q1 2 3 2 h3 l2 3 3-12 4 16 3-7 h4 c3 0 3-3.5 6-3.5 s3 3.5 6 3.5 h12"/>
         </svg>
       </span>
-      <time datetime="PT52S">0:52</time>
+      <time datetime={'PT'+story.duration+'S'}>{Math.floor(story.duration/60)}:{String(story.duration%60).padStart(2,'0')}</time>
     </button>
-      </div>
+      </div>}
     </div>
   </aside>
   <div class="biography">
     <div class="profile-names"><h1 id="profile-name">{profile.name}</h1></div>
-    <p>{schoolIndex >= 0 && school
-      ? <Fragment>{intro.slice(0,schoolIndex)}<a href="#experience">{school}</a>{intro.slice(schoolIndex+school.length)}</Fragment>
+    <p>{schoolIndex >= 0 && school && schoolAnchor
+      ? <Fragment>{intro.slice(0,schoolIndex)}<a href={'#'+schoolAnchor}>{school}</a>{intro.slice(schoolIndex+school.length)}</Fragment>
       : intro}</p>
-    {direction && <Fragment set:html={renderSafeMarkdown(chinese ? zh(direction) : direction, {base})} />}
+    {direction && <Fragment set:html={renderSafeMarkdown(direction, {base})} />}
     {profile.interests.length > 0 && <ul class="interest-list" aria-label={chinese ? '研究兴趣' : 'Research interests'}>
-      {profile.interests.map(item => <li>{chinese ? zh(item) : item}</li>)}
+      {profile.interests.map(item => <li>{item}</li>)}
     </ul>}
   </div>
 </section>
