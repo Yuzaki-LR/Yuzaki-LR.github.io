@@ -118,8 +118,14 @@ html:not([data-theme="dark"]) #academic-content .paper-row.dark-figure-only { gr
 .review-summary .review-back { font-size: 14px; color: var(--secondary); }
 .review-summary > header { margin: 1.9rem 0 2rem; }
 #academic-content .review-summary .review-kicker {
-  color: var(--link); font-size: 13px; font-weight: 600; margin: 0 0 .8rem;
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:.35rem 1.25rem;
+  color:var(--link); font-size:13px; font-weight:600; margin:0 0 .8rem;
 }
+#academic-content .review-kicker .doi-link {
+  display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .5rem;
+  font:inherit; text-underline-offset:3px;
+}
+.review-kicker .doi-link span { margin:0; overflow-wrap:anywhere; }
 #academic-content .review-summary h1 { font-size: clamp(28px,4.2vw,39px); line-height: 1.2; text-wrap: balance; }
 #academic-content .review-summary .review-byline { margin: 1rem 0 0; color: var(--secondary); font-size: 15px; }
 .review-section { border-top: 1px solid var(--line); padding: 1.5rem 0 1.6rem; }
@@ -135,11 +141,8 @@ html:not([data-theme="dark"]) #academic-content .paper-row.dark-figure-only { gr
 .review-diagram { display:block; position:relative; border:1px solid var(--line); border-radius:10px; background:#fff; padding:clamp(8px,2vw,20px); cursor:zoom-in; }
 .review-diagram img { display:block; height:auto; width:100%; }
 .review-diagram span { position:absolute; right:7px; bottom:7px; color:#213746; background:#edf3f6; font-size:18px; line-height:30px; width:30px; text-align:center; border-radius:6px; }
-.review-section figcaption, #academic-content .review-source p { margin:.75rem 0 0; font-size:14px; line-height:1.6; color:var(--secondary); }
+.review-section figcaption { margin:.75rem 0 0; font-size:14px; line-height:1.6; color:var(--secondary); }
 .review-section figcaption strong { font-weight:600; color:var(--ink); margin-right:.35rem; }
-.review-source { border-top:1px solid var(--line); padding-top:1.25rem; overflow-wrap:anywhere; }
-#academic-content .review-source .doi-link { font-size:16px; }
-.review-source p a { font-size:inherit; }
 html:lang(zh) .review-section .content-block { line-height: 1.9; }
 .doi-link span { font-size: 13px; font-weight: 400; margin-left: 5px; }
 #experience .experience-header, .education-item .experience-header {

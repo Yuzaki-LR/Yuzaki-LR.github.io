@@ -23,7 +23,12 @@ const sections = paper.sections.filter(section => !section.hidden && section.blo
 <article class="review-summary" aria-labelledby="review-title">
   <a class="review-back" href={local+'research/#paper-'+reviewSlug}>← {t('All research','全部研究')}</a>
   <header>
-    <p class="review-kicker">{t('First-author review','第一作者综述')} · {data.venue} · {data.date}</p>
+    <p class="review-kicker">
+      <span>{[t('First-author review','第一作者综述'),data.venue,data.date].filter(Boolean).join(' · ')}</span>
+      <a class="doi-link" href={source} target="_blank" rel="noopener noreferrer">
+        {t('Read the published article','阅读期刊原文')} ↗ <span>{reviewDoi}</span>
+      </a>
+    </p>
     <h1 id="review-title">{data.title}</h1>
     <p class="review-byline">{data.authors?.join(', ')}</p>
   </header>
@@ -44,11 +49,4 @@ const sections = paper.sections.filter(section => !section.hidden && section.blo
       </figure>}
     </section>;
   })}
-  <footer class="review-source">
-    <a class="resource-link doi-link" href={source} target="_blank" rel="noopener noreferrer">
-      {t('Read the published article','阅读期刊原文')} ↗ <span>{reviewDoi}</span>
-    </a>
-    <p>{t('Figures 3 and 7 reproduced from','图 3 和图 7 取自')} Yunxi Wu, Xingchao Han &amp; Yongxin Qin, <em>Aerospace</em> 13(11), 1003 (2026).
-      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {t('Original figures, captions summarised.','原图未改，图注为概述。')}</p>
-  </footer>
 </article>

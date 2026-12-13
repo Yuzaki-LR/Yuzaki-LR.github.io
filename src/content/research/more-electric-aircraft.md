@@ -33,6 +33,14 @@ I led the literature review and prepared the figures and manuscript. I synthesis
 I grouped studies by the task the equipment had to perform and compared their operating conditions. I distinguished calculations and simulations from bench tests and in-service evidence, then assessed what the results meant for installed mass, mission energy use and power available after a fault.
 <!-- editor:block id="mea-aircraft" type="paragraph" hidden="false" -->
 I compared the Boeing 787, Airbus A350 and A380. The 787 uses electrical power for cabin air compression and wing anti-icing. The A350 and A380 retain engine bleed air and combine two hydraulic systems with two electrical systems for flight control.
+<!-- editor:section id="mea-supply" kind="standard" hidden="false" -->
+## How onboard equipment draws power
+<!-- editor:block id="mea-loads" type="paragraph" hidden="false" -->
+In a more-electric aircraft, the electrical bus supplies loads that still need other forms of energy. For example, an electric compressor supplies air for cabin pressurisation, while an electrohydraulic actuator converts electrical power into hydraulic power locally.
+<!-- editor:section id="mea-installation" kind="standard" hidden="false" -->
+## Battery locations and flight controls
+<!-- editor:block id="mea-locations" type="paragraph" hidden="false" -->
+The Boeing 787 carries its main battery in the forward electronics bay and its auxiliary power unit battery in the aft bay. The A380 and A350 differ in how they distribute electrically powered actuators across their ailerons, elevators, spoilers and rudders.
 <!-- editor:section id="mea-starting" kind="standard" hidden="false" -->
 ## One machine, two directions of power flow
 <!-- editor:block id="mea-start-flow" type="paragraph" hidden="false" -->

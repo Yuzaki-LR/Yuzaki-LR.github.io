@@ -38,9 +38,9 @@ media:
     footer: 35
     avatar: 105
   dark:
-    footer: ./site-images/a0760b27-7664-43d7-baf7-4c0ef4cb3f3a-dce3307b.png
+    footer: ./site-images/infinite-progress-night-blue.png
     scale:
-      footer: 35
+      footer: 100
 home:
   news:
     - text:
