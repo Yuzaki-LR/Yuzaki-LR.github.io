@@ -13,13 +13,15 @@ export function translationFields(draft) {
     const key = group + ':' + id;
     const stored = saved[key];
     const fallback = zh(source);
-    const pending = Boolean(stored && stored.en !== source);
+    // A changed source is a review reminder, not a reason to hide a saved translation.
+    const savedText = stored?.zh?.trim() ? stored.zh : '';
+    const pending = Boolean(savedText && stored.en !== source);
     const native = fallback !== source || /[\u4e00-\u9fff]/u.test(source);
-    const value = stored?.zh ?? (native ? fallback : '');
+    const value = savedText || (native ? fallback : '');
     fields.push({
       key, label, group, groupTitle, source, value, pending,
       missing: !value && Boolean(source.trim()), readonly: Boolean(options.readonly),
-      text: !pending && value.trim() ? value : fallback,
+      text: value || fallback,
       assign: options.assign ?? (text => { object[property] = text; }),
     });
   };

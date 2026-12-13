@@ -44,29 +44,68 @@ const {chinese} = Astro.props;
     }
   }
 
-  async function showTotal(container: HTMLElement) {
+  async function prepareBadgeCache(install: boolean) {
+    try {
+      const workers = navigator.serviceWorker;
+      if (!workers || workers.controller) return Boolean(workers?.controller);
+      const registration = install
+        ? await workers.register('/visit-badge-sw.js')
+        : await workers.getRegistration();
+      if (!registration || workers.controller) return Boolean(workers.controller);
+      await new Promise<void>(resolve => {
+        const finish = () => {
+          clearTimeout(timer);
+          workers.removeEventListener('controllerchange', finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, 1500);
+        workers.addEventListener('controllerchange', finish);
+        // A force reload can bypass an already installed worker.
+        registration.active?.postMessage('restore-visit-badge');
+      });
+      return Boolean(workers.controller);
+    } catch { return false; }
+  }
+
+  // Never store an empty or failed read: an older version wrote '' on errors.
+  async function showTotal(container: HTMLElement, picture: HTMLImageElement) {
     const display = container.querySelector<HTMLElement>('.visit-total');
     const number = display?.querySelector('b');
     if (!display || !number) return;
-    try {
-      let cached = sessionStorage.getItem(totalKey);
-      if (cached === null) {
-        // Reading stats does not increment Hits. Never retry via the counting SVG.
-        sessionStorage.setItem(totalKey, '');
-        const response = await fetch('https://hits.sh/api/urns/yuzaki-lr.github.io', {
-          credentials: 'omit', referrerPolicy: 'no-referrer',
-        });
-        if (!response.ok) return;
-        const {total} = await response.json();
-        if (!Number.isSafeInteger(total) || total < 1) return;
-        cached = String(total);
-        sessionStorage.setItem(totalKey, cached);
-      }
-      if (!cached) return;
-      number.textContent = Number(cached).toLocaleString(document.documentElement.lang);
+    const render = (total: number) => {
+      number.textContent = total.toLocaleString(document.documentElement.lang);
+      picture.remove();
       display.hidden = false;
       container.hidden = false;
-    } catch { /* Storage or the cross-origin stats response may be unavailable. */ }
+    };
+    if (container.hidden) {
+      try {
+        const cached = Number(sessionStorage.getItem(totalKey));
+        if (Number.isSafeInteger(cached) && cached > 0) render(cached);
+      } catch { /* Storage is optional for display. */ }
+      if (container.hidden) {
+        void prepareBadgeCache(false).then(ready => {
+          if (!ready || !container.hidden) return;
+          picture.onload = () => { container.hidden = false; };
+          picture.onerror = null;
+          picture.src = '/last-visit-badge.svg';
+        });
+      }
+    }
+    try {
+      const response = await fetch('https://hits.sh/api/urns/yuzaki-lr.github.io', {
+        credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+        signal: AbortSignal.timeout?.(5000),
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        return;
+      }
+      const {total} = await response.json();
+      if (!Number.isSafeInteger(total) || total < 1) return;
+      render(total);
+      sessionStorage.setItem(totalKey, String(total));
+    } catch { /* Keep the visible number or image if the read-only API is blocked. */ }
   }
 
   if (preview) {
@@ -94,16 +133,20 @@ const {chinese} = Astro.props;
     });
   } else if (!automated && badge && image && location.hostname === 'yuzaki-lr.github.io' &&
              window.top === window.self && !import.meta.env.DEV) {
-    const countView = () => {
+    const countView = async () => {
       if (document.visibilityState !== 'visible') return;
       document.removeEventListener('visibilitychange', countView);
       if (!firstEntry()) {
-        image.remove();
-        void showTotal(badge);
+        void showTotal(badge, image);
         return;
       }
-      image.addEventListener('load', () => { badge.hidden = false; }, {once:true});
-      image.addEventListener('error', () => { badge.hidden = true; }, {once:true});
+      // Give the first page a chance to cache the image, but never block on registration.
+      await Promise.race([prepareBadgeCache(true), new Promise(resolve => setTimeout(resolve, 2000))]);
+      image.onload = () => {
+        badge.hidden = false;
+        void showTotal(badge, image);
+      };
+      image.onerror = () => void showTotal(badge, image);
       image.src = 'https://hits.sh/yuzaki-lr.github.io.svg?view=total&style=flat&label=Visits&labelColor=425866&color=23635c';
     };
     document.addEventListener('visibilitychange', countView);
