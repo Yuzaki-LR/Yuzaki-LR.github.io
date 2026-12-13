@@ -1,5 +1,5 @@
 ---
-import { homeContent, defaultHome } from '../lib/content/home-sections.mjs';
+import { homeContent, defaultHome, sectionTitle } from '../lib/content/home-sections.mjs';
 
 interface Props {
   chinese: boolean;
@@ -11,7 +11,7 @@ const { home, chinese, local } = Astro.props;
 const { news } = homeContent(home, {}, chinese, local);
 ---
 {news.length > 0 && <section class="reading-section" id="news">
-  <div class="section-line"><h2>{chinese ? '近况' : 'News'}</h2></div>
+  <div class="section-line"><h2>{sectionTitle(home,'news',chinese)}</h2></div>
   <ul class="updates">
     {news.map(item => <li class="news-entry">
       <span class="news-date-badge">{item.date}</span>

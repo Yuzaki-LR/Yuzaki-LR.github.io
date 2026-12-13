@@ -1,7 +1,11 @@
 /* User theme and content-specific adaptations for the academic glass template. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--page); }
+html:not([data-theme="dark"]) { color-scheme: only light; }
 html:not([data-theme="dark"]) body {
+  color-scheme: only light;
+  background-color: var(--page);
+  color: var(--ink);
   --page: var(--background, #fff);
   --ink: var(--text, #181818);
   --link: var(--accent);
@@ -193,6 +197,9 @@ html:lang(zh) .review-section .content-block { line-height: 1.9; }
 .evidence-grid figure[data-align="right"] { margin-left: auto; }
 .content-block { min-width: 0; }
 .content-block p { font-size: inherit; }
+.project-document .content-block:not([style*="text-align"]) > p,
+.project-document .project-section > p[data-editor-id] { text-align: justify; }
+:is(.content-block, .project-section) p { text-align-last: auto; hyphens: auto; }
 .content-block[style*="font-size"] :is(h3,p,ul,ol,li,table,pre) { font-size: inherit; }
 
 .project-download { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--rule); background: var(--surface); }
@@ -327,7 +334,14 @@ body .project-document .eyebrow { margin: 18px 0 8px; }
 #academic-content .release-notes p { font-size: 13px; margin: .15rem 0; }
 
 .page-backdrop {
-  position: fixed; pointer-events: none; z-index: -2; opacity: .22;
+  position: fixed; pointer-events: none; z-index: -2; --default-opacity: .22;
+}
+/* Fade only the rendered image, not its controls, caption, or full-size viewer. */
+:is(.page-backdrop, .mountain-img, .portrait-frame > img, .paper-row .zoom-figure img, .experience-logo > img, .evidence-link > img) {
+  opacity: var(--opacity-light, var(--default-opacity, 1));
+}
+html[data-theme="dark"] :is(.page-backdrop, .mountain-img, .portrait-frame > img, .paper-row .zoom-figure img, .experience-logo > img, .evidence-link > img) {
+  opacity: var(--opacity-dark, var(--opacity-light, var(--default-opacity, 1)));
 }
 /* Resolve the size separately from the source so a single file can serve both themes. */
 :is(.page-backdrop, .mountain-img, .portrait-frame > img, .paper-row .zoom-figure img, .experience-logo > img) {
@@ -360,5 +374,5 @@ body .portrait-frame > img {
 html[data-theme="dark"] .paper-row .zoom-figure { background: var(--page); }
 .page-backdrop:not([data-media-theme="dark"]) ~ #whale-water,
 html[data-theme="dark"] .page-backdrop ~ #whale-water { opacity: .35; }
-html[data-theme="dark"] .page-backdrop { opacity: .16; }
+html[data-theme="dark"] .page-backdrop { --default-opacity: .16; }
 @media print { .page-backdrop { display: none; } }

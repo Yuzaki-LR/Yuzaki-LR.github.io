@@ -1,6 +1,6 @@
 ---
-import { homeContent, defaultHome } from '../lib/content/home-sections.mjs';
-import { experienceCovers, imageScaleStyle } from '../lib/content/render-model.mjs';
+import { homeContent, defaultHome, sectionTitle } from '../lib/content/home-sections.mjs';
+import { experienceCovers, imageStyle } from '../lib/content/render-model.mjs';
 
 interface Props {
   chinese: boolean;
@@ -14,10 +14,10 @@ const { experience, education, awards, skills } = homeContent(home, profile, chi
 const t = (en: string, cn: string) => chinese ? cn : en;
 ---
 {path !== 'projects' && experience.length > 0 && <section id="experience" class="page-section experience-section" aria-labelledby="experience-title">
-  <h2 id="experience-title">{t('Experience','经历')}</h2>
+  <h2 id="experience-title">{sectionTitle(home,'experience',chinese)}</h2>
   <ol class="experience-list">
     {experience.map(item => <li class="experience-item">
-      <span class="experience-logo" style={imageScaleStyle(item.imageScale, item.imageScaleDark)} aria-hidden="true">
+      <span class="experience-logo" style={imageStyle(item.imageScale, item.imageScaleDark, item.imageOpacity, item.imageOpacityDark)} aria-hidden="true">
         {experienceCovers(item, base).map(cover =>
           <img data-media-theme={cover.theme} src={cover.src} alt="" loading="lazy" decoding="async" />
         )}
@@ -34,7 +34,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
   </ol>
 </section>}
 {path !== 'projects' && education.length > 0 && <section class="reading-section education" id="education">
-  <h2>{t('Education','教育背景')}</h2>
+  <h2>{sectionTitle(home,'education',chinese)}</h2>
   {education.map(item => <div class="education-item">
     <div class="experience-header">
       {item.institution && <h3>{item.institution}</h3>}
@@ -44,7 +44,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
   </div>)}
 </section>}
 {path !== 'projects' && awards.length > 0 && <section class="reading-section" id="awards">
-  <h2>{t('Awards','奖项')}</h2>
+  <h2>{sectionTitle(home,'awards',chinese)}</h2>
   {awards.map(item => <div class="education-item">
     <p class="award">
       <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8M12 6v6M9 9h6"/></svg>
@@ -53,7 +53,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
   </div>)}
 </section>}
 {path === 'projects' && skills.length > 0 && <section class="reading-section" id="skills">
-  <h2>{t('Technical skills','技术技能')}</h2>
+  <h2>{sectionTitle(home,'skills',chinese)}</h2>
   <dl class="skill-list">{skills.map(item => <div><dt>{item.title}</dt><dd>{item.description}</dd></div>)}</dl>
 </section>}
 

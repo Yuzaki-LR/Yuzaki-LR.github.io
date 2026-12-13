@@ -23,6 +23,8 @@
   });
   function themeLabel() {
     const dark = root.dataset.theme === 'dark';
+    const scheme = document.querySelector('meta[name="color-scheme"]');
+    if (scheme) scheme.content = dark ? 'dark' : 'only light';
     toggle.setAttribute('aria-label', chinese ? (dark ? '切换到浅色模式' : '切换到深色模式') : (dark ? 'Switch to light theme' : 'Switch to dark theme'));
     toggle.setAttribute('aria-pressed', String(dark));
   }

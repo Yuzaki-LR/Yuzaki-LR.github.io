@@ -1,6 +1,6 @@
 ---
-import { imageScaleStyle } from '../lib/content/render-model.mjs';
-type FooterMedia = {footer?:string; scale?: {footer?:number}};
+import { imageStyle } from '../lib/content/render-model.mjs';
+type FooterMedia = {footer?:string; scale?: {footer?:number}; opacity?: {footer?:number}};
 interface Props { media?: FooterMedia & {dark?: FooterMedia}; chinese: boolean; profile: { name: string; email: string | null }; base: string }
 import { toPublicAssetHref } from '../lib/content/asset-routes.mjs';
 const { profile, base, chinese, media } = Astro.props;
@@ -8,10 +8,12 @@ const background = media?.footer
   ? toPublicAssetHref({ kind: 'site', relativeSource: media.footer, base })
   : base + 'images/experience/footer-whale.webp';
 const darkBackground = media?.dark?.footer;
+const footerStyle = imageStyle(media?.scale?.footer, media?.dark?.scale?.footer,
+  media?.opacity?.footer, media?.dark?.opacity?.footer);
 const updated = new Date();
 ---
 <footer class="mountain-footer">
-  <div class="mountain-stage" style={imageScaleStyle(media?.scale?.footer, media?.dark?.scale?.footer)}>
+  <div class="mountain-stage" style={footerStyle}>
     <picture data-media-theme={darkBackground ? 'light' : undefined}>
       <img class="mountain-img" data-folder={media?.footer ? undefined : base + 'images/experience/'} src={background} alt="" loading="lazy" decoding="async" fetchpriority="low" />
     </picture>

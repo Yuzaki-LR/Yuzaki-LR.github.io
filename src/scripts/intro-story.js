@@ -60,6 +60,7 @@ function buildDialog(story, model, preview) {
       const image = append(section,'img');
       image.src = slide.photo;
       image.alt = '';
+      image.style.opacity = String((slide.photoOpacity ?? 100) / 100);
       const zoom = (slide.photoScale ?? 100) / 100;
       if (zoom !== 1) {
         image.style.transform = 'scale(' + zoom + ')';
@@ -97,6 +98,8 @@ export function playStory(story, model, {preview = false, startIndex = 0, dark =
     ...slide, image:slide.imageDark ?? slide.image, photo:slide.photoDark ?? slide.photo,
     imageScale:slide.imageScaleDark ?? slide.imageScale,
     photoScale:slide.photoScaleDark ?? slide.photoScale,
+    imageOpacity:slide.imageOpacityDark ?? slide.imageOpacity,
+    photoOpacity:slide.photoOpacityDark ?? slide.photoOpacity,
   }))};
   const controller = new AbortController();
   const { signal } = controller;
@@ -142,6 +145,10 @@ export function playStory(story, model, {preview = false, startIndex = 0, dark =
     layer.dataset.backdrop = slide.dataset.backdrop;
     layer.dataset.src = model.slides[i].image;
     layer.style.setProperty('--duration', durations[i] + 'ms');
+    // The active scene cross-fades via CSS opacity. Filter the backdrop alone
+    // so that transition, canvas effects, text and controls remain independent.
+    const opacity = model.slides[i].imageOpacity ?? 100;
+    if (opacity !== 100) layer.style.filter = 'opacity(' + opacity / 100 + ')';
     const zoom = (model.slides[i].imageScale ?? 100) / 100;
     if (zoom !== 1) {
       // Compose with the animated CSS scale and pointer-driven translate.

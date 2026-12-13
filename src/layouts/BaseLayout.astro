@@ -4,10 +4,11 @@ import SiteViews from '../components/SiteViews.astro';
 import SiteNav from '../components/SiteNav.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import { toPublicAssetHref } from '../lib/content/asset-routes.mjs';
-import { imageScaleStyle } from '../lib/content/render-model.mjs';
+import { imageStyle } from '../lib/content/render-model.mjs';
 import '../styles/global.css';
 
-type Media = {background?: string; footer?: string; scale?: {background?: number; footer?: number}};
+type MediaValues = {background?: number; footer?: number};
+type Media = {background?: string; footer?: string; scale?: MediaValues; opacity?: MediaValues};
 
 interface Props {
   title: string;
@@ -28,7 +29,8 @@ interface Props {
 const { title, description, site, activeNav, chinese = false, path = '' } = Astro.props;
 const background = site.media?.background;
 const darkBackground = site.media?.dark?.background;
-const backgroundScale = imageScaleStyle(site.media?.scale?.background, site.media?.dark?.scale?.background);
+const backgroundStyle = imageStyle(site.media?.scale?.background, site.media?.dark?.scale?.background,
+  site.media?.opacity?.background, site.media?.dark?.opacity?.background);
 const en = site.base + (path ? path + '/' : '');
 const cn = site.base + 'zh/' + (path ? path + '/' : '');
 const alternate = chinese ? en : cn;
@@ -36,9 +38,10 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
 ---
 
 <!doctype html>
-<html lang={chinese ? 'zh-CN' : 'en'}>
+<html data-theme="light" lang={chinese ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
@@ -58,16 +61,19 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
     <link rel="stylesheet" href={`${site.base}assets/academic-glass.css`} />
     <script is:inline>
       try {
-        if (localStorage.getItem('yunxi-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('yunxi-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        }
       } catch {}
     </script>
   </head>
   <body style={`--background:${site.theme.background};--surface:${site.theme.surface};--text:${site.theme.text};--accent:${site.theme.accent};--focus:${site.theme.focus};`}>
     <a class="skip-link" href="#main-content">{chinese ? '跳至正文' : 'Skip to main content'}</a>
-    {background && <img class="page-backdrop" style={backgroundScale} data-media-theme={darkBackground ? 'light' : undefined}
+    {background && <img class="page-backdrop" style={backgroundStyle} data-media-theme={darkBackground ? 'light' : undefined}
       src={toPublicAssetHref({kind:'site', relativeSource:background, base:site.base})}
       loading={darkBackground ? 'lazy' : 'eager'} alt="" aria-hidden="true"/>}
-    {darkBackground && <img class="page-backdrop" style={backgroundScale} data-media-theme="dark"
+    {darkBackground && <img class="page-backdrop" style={backgroundStyle} data-media-theme="dark"
       src={toPublicAssetHref({kind:'site', relativeSource:darkBackground, base:site.base})}
       loading="lazy" alt="" aria-hidden="true"/>}
     <canvas id="whale-water" aria-hidden="true"></canvas>

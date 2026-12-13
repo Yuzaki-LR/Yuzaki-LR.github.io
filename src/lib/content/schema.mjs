@@ -12,16 +12,21 @@ const safeUrl = /^(https:|mailto:)/;
 const projectPicture = z.string().regex(/^\.\/images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
 const sitePicture = z.string().regex(/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/);
 const mediaScale = z.number().int().min(10).max(200);
+const mediaOpacity = z.number().int().min(0).max(100);
 const projectSchema = z.object({
   kind: z.enum(PROJECT_KINDS), category: z.string().min(1), title: z.string().min(1), shortTitle: z.string().min(1),
-  summary: z.string().min(1), role: z.string().min(1), methods: z.array(z.string().min(1)).min(1), featured: z.boolean(),
+  summary: z.string().min(1), role: z.string().min(1), methods: z.array(z.string().trim().min(1)), featured: z.boolean(),
   order: z.number().int().nonnegative(), date: z.string().min(1).optional(), status: z.string().min(1).optional(),
   thumbnail: projectPicture.optional(), thumbnailDark: projectPicture.optional(),
   thumbnailScale: mediaScale.optional(), thumbnailScaleDark: mediaScale.optional(),
+  thumbnailOpacity: mediaOpacity.optional(), thumbnailOpacityDark: mediaOpacity.optional(),
   download: z.object({ url: z.url().refine(value => value.startsWith('https://')), label: z.string().min(1).max(120), version: z.string().max(120), instructions: z.string().max(12000) }).strict().optional(),
 }).strict();
-const editorFields = { id: z.string().regex(EDITOR_ID), hidden: z.boolean(), edited: z.boolean().optional(), pendingEditorIds: z.boolean().optional(), width: z.number().int().min(10).max(100).optional(), align: z.enum(['left','center','right']).optional(), fontSize: z.number().int().min(12).max(36).optional() };
-const markdownBlock = (type) => z.object({ ...editorFields, type: z.literal(type), markdown: z.string() }).strict();
+const editorFields = { id: z.string().regex(EDITOR_ID), hidden: z.boolean(), edited: z.boolean().optional(), pendingEditorIds: z.boolean().optional(), width: z.number().int().min(10).max(100).optional(), align: z.enum(['left','center','right','justify']).optional(), fontSize: z.number().int().min(12).max(36).optional() };
+const markdownBlock = (type) => z.object({
+  ...editorFields, type: z.literal(type), markdown: z.string(),
+  ...(type === 'image' ? { opacity: mediaOpacity.optional(), opacityDark: mediaOpacity.optional() } : {}),
+}).strict();
 const advancedBlock = z.object({ ...editorFields, type: z.literal('advanced'), raw: z.string() }).strict();
 const blockSchema = z.discriminatedUnion('type', [markdownBlock('subheading'), markdownBlock('paragraph'), markdownBlock('list'), markdownBlock('table'), markdownBlock('image'), advancedBlock]);
 const sectionSchema = z.object({ id: z.string().regex(EDITOR_ID), kind: z.enum(['standard', 'contribution']), hidden: z.boolean(), title: z.string().min(1), blocks: z.array(blockSchema).min(1), pendingEditorIds: z.boolean().optional() }).strict();
@@ -29,6 +34,7 @@ const researchSchema = z.object({
   title: z.string().min(1), summary: z.string().min(1), order: z.number().int().nonnegative(),
   image: sitePicture.optional(), imageDark: sitePicture.optional(),
   imageScale: mediaScale.optional(), imageScaleDark: mediaScale.optional(),
+  imageOpacity: mediaOpacity.optional(), imageOpacityDark: mediaOpacity.optional(),
   status: z.enum([MANUSCRIPT_STATUS, 'Published', 'Under review']).optional(),
   authorship: z.string().min(1).optional(), authors: z.array(z.string().min(1)).optional(),
   venue: z.string().min(1).optional(), doi: z.string().regex(/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i).optional(),
@@ -36,13 +42,15 @@ const researchSchema = z.object({
 }).strict();
 const themeSchema = z.object({ text: z.string().regex(hex), background: z.string().regex(hex), surface: z.string().regex(hex), accent: z.string().regex(hex), focus: z.string().regex(hex).optional() }).strict();
 const linkSchema = z.object({ label: z.string().min(1), href: z.string().regex(safeUrl) }).strict();
+const mediaSettings = (value) => z.object({
+  background: value.optional(), footer: value.optional(), avatar: value.optional(),
+  story: z.record(z.string().regex(EDITOR_ID), value).optional(),
+}).strict().optional();
 const backgrounds = {
   background: sitePicture.optional(), footer: sitePicture.optional(),
   story: z.record(z.string().regex(EDITOR_ID), sitePicture).optional(),
-  scale: z.object({
-    background: mediaScale.optional(), footer: mediaScale.optional(), avatar: mediaScale.optional(),
-    story: z.record(z.string().regex(EDITOR_ID), mediaScale).optional(),
-  }).strict().optional(),
+  scale: mediaSettings(mediaScale),
+  opacity: mediaSettings(mediaOpacity),
 };
 const siteSchema = z.object({
   home: z.object({}).passthrough().optional(),
@@ -103,7 +111,7 @@ export function validateSite(site) {
   if (incomplete) fail(incomplete);
   const scenes = new Set((site.story ?? defaultStory).slides.map(slide => slide.id));
   for (const media of [site.media, site.media?.dark]) {
-    for (const settings of [media, media?.scale]) {
+    for (const settings of [media, media?.scale, media?.opacity]) {
       if (Object.keys(settings?.story ?? {}).some(id => !scenes.has(id))) fail('unknown story background');
     }
   }

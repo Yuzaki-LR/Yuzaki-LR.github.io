@@ -15,6 +15,19 @@ export function imageScaleStyle(day = 100, night = day) {
   return `--zoom-light:${day / 100};--zoom-dark:${night / 100}`;
 }
 
+// The backdrop has its own CSS defaults. In particular, an explicit 100% (or
+// 0%) must not be treated as an omitted value, even when both themes share it.
+export function imageOpacityStyle(day, night) {
+  const values = [];
+  if (day != null) values.push('--opacity-light:' + day / 100);
+  if (night != null) values.push('--opacity-dark:' + night / 100);
+  return values.join(';') || undefined;
+}
+export function imageStyle(scale, scaleDark, opacity, opacityDark) {
+  return [imageScaleStyle(scale, scaleDark), imageOpacityStyle(opacity, opacityDark)]
+    .filter(Boolean).join(';') || undefined;
+}
+
 // A single shared cover by default. When overridden, each preview and its
 // full-resolution link stay together as one theme-specific element.
 export function projectCovers(project, base) {
@@ -31,6 +44,8 @@ export function projectCovers(project, base) {
     const asset = { slug, relativeSource, base };
     covers.push({
       theme,
+      opacity: data.thumbnailOpacity ?? 100,
+      opacityDark: data.thumbnailOpacityDark ?? data.thumbnailOpacity ?? 100,
       src: toResponsiveAssetHref({ ...asset, width: 480 }),
       href: toPublicAssetHref({ ...asset, kind: 'project' }),
       alt: image?.alt && image.alt !== 'Image' ? image.alt : image?.caption ?? data.shortTitle,
@@ -53,9 +68,12 @@ function entryCovers(entry, base, defaults, projectData) {
   const scale = entry.imageScale ?? (entry.image ? 100 : projectData?.thumbnailScale ?? 100);
   const scaleDark = entry.imageScaleDark ?? entry.imageScale
     ?? (entry.image || entry.imageDark ? scale : projectData?.thumbnailScaleDark ?? scale);
+  const opacity = entry.imageOpacity ?? light?.opacity ?? 100;
+  const opacityDark = entry.imageOpacityDark ?? entry.imageOpacity ?? (dark ?? light)?.opacityDark ?? 100;
   const covers = [];
-  if (light) covers.push({ ...light, theme:dark ? 'light' : undefined, scale, scaleDark, art:!!light.art });
-  if (dark) covers.push({ ...dark, theme:'dark', scale, scaleDark, art:!!dark.art });
+  const settings = {scale, scaleDark, opacity, opacityDark};
+  if (light) covers.push({ ...light, theme:dark ? 'light' : undefined, ...settings, art:!!light.art });
+  if (dark) covers.push({ ...dark, theme:'dark', ...settings, art:!!dark.art });
   return covers;
 }
 
@@ -75,7 +93,8 @@ export function researchCovers(entry, relatedProject, base = '/', chinese = fals
 
 export function toPublicSiteModel(repository, { base = '/' } = {}) {
   const { site, about } = repository;
-  const currentDirection = about.sections.filter(section => !section.hidden).flatMap((section) => section.blocks).find((block) => block.type === 'paragraph' && !block.hidden)?.markdown ?? '';
+  const directionBlock = about.sections.filter(section => !section.hidden).flatMap((section) => section.blocks).find((block) => block.type === 'paragraph' && !block.hidden);
+  const currentDirection = directionBlock?.markdown ?? '';
   const {experience, education, awards} = homeContent(site.home,site);
   return {
     home: site.home, story: site.story, media: site.media,
@@ -84,14 +103,15 @@ export function toPublicSiteModel(repository, { base = '/' } = {}) {
       name: site.name, degree: site.degree ?? null, institution: site.institution ?? null,
       email: site.email ?? null, intro: site.intro, interests: site.interests,
       avatar: site.avatar.mode === 'image' ? { ...site.avatar, src: toPublicAssetHref({ kind: 'site', relativeSource: site.avatar.src, base }) } : site.avatar,
-      avatarScale: imageScaleStyle(site.media?.scale?.avatar, site.media?.dark?.scale?.avatar),
+      avatarStyle: imageStyle(site.media?.scale?.avatar, site.media?.dark?.scale?.avatar,
+        site.media?.opacity?.avatar, site.media?.dark?.opacity?.avatar),
       avatarDark: site.media?.dark?.avatar ? toPublicAssetHref({ kind: 'site', relativeSource: site.media.dark.avatar, base }) : undefined,
       links: publicLinks(site.links),
     },
     navigation: site.navigation.map((item) => ({ ...item, href: withBase(base, item.href) })),
     base: withBase(base),
     theme: { ...site.theme, focus: site.theme.focus ?? site.theme.accent },
-    about: { currentDirection },
+    about: { currentDirection, directionAlign:directionBlock?.align },
     research: repository.research.map(({ slug, document }) => ({ slug, ...document.frontmatter })),
   };
 }

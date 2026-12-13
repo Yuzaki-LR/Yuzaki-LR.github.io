@@ -92,11 +92,17 @@ async function assertNewCandidate(root) {
   try { await lstat(candidate); fail('candidate directory already exists'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   return { rootReal, candidate };
 }
-export async function writeCandidateBundle({ root, draft, uploads = [] }) {
+export async function writeCandidateBundle({ root, draft, uploads = [], writeImage }) {
   const writes = prepareDraft(draft, uploads);
   const { rootReal, candidate } = await assertNewCandidate(root);
   await mkdir(candidate);
   const files = [];
-  for (const [destination, content] of writes) { const target = exactPath(candidate, destination); await mkdir(path.dirname(target), { recursive: true }); await writeFile(target, content); files.push(target); }
+  for (const [destination, content] of writes) {
+    const target = exactPath(candidate, destination);
+    await mkdir(path.dirname(target), { recursive: true });
+    if (writeImage && destination.endsWith('.png')) await writeImage(destination, target, content);
+    else await writeFile(target, content);
+    files.push(target);
+  }
   return { root: candidate, files: files.map((file) => path.relative(rootReal, file).replace(/\\/g, '/')) };
 }

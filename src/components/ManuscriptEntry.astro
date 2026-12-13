@@ -1,13 +1,17 @@
 ---
 import { reviewSlug, reviewPath } from '../lib/content/aircraft-review.mjs';
 import { zh } from '../lib/content/locale.mjs';
-import { imageScaleStyle, researchCovers } from '../lib/content/render-model.mjs';
+import { imageStyle, researchCovers } from '../lib/content/render-model.mjs';
 interface Props {
-  relatedProject?: { slug: string; frontmatter: { shortTitle: string; thumbnail?: string; thumbnailDark?: string; thumbnailScale?:number; thumbnailScaleDark?:number }; sections: Array<{id:string; hidden: boolean; blocks: Array<{type:string; hidden:boolean; markdown?:string}>}> };
+  relatedProject?: { slug: string; frontmatter: {
+    shortTitle: string; thumbnail?: string; thumbnailDark?: string;
+    thumbnailScale?:number; thumbnailScaleDark?:number; thumbnailOpacity?:number; thumbnailOpacityDark?:number;
+  }; sections: Array<{id:string; hidden: boolean; blocks: Array<{type:string; hidden:boolean; markdown?:string}>}> };
   entry: {
     slug: string; title: string; status?: string; authorship?: string; summary: string;
     scope?: string[]; authors?: string[]; date?: string; doi?: string; venue?: string;
     image?: string; imageDark?: string; imageScale?: number; imageScaleDark?: number;
+    imageOpacity?: number; imageOpacityDark?: number;
   };
   chinese: boolean;
   author: string;
@@ -19,12 +23,12 @@ const t = (value: string) => chinese ? zh(value) : value;
 const summaryHref = entry.slug === reviewSlug ? base + (chinese ? 'zh/' : '') + reviewPath + '/' : undefined;
 const href = entry.doi ? 'https://doi.org/' + entry.doi : undefined;
 const covers = researchCovers(entry, relatedProject, base, chinese);
-const coverScale = imageScaleStyle(covers[0]?.scale, covers[0]?.scaleDark);
+const coverStyle = imageStyle(covers[0]?.scale, covers[0]?.scaleDark, covers[0]?.opacity, covers[0]?.opacityDark);
 const projectLink = relatedProject && base + (chinese ? 'zh/' : '') + 'projects/' + relatedProject.slug + '/';
 const release = relatedProject?.sections.find(section => section.id === 'tiger-section-release' && !section.hidden);
 const published = entry.status === 'Published';
 ---
-<article style={coverScale} class:list={['manuscript-entry paper-row', { 'no-figure': !covers.length, 'dark-figure-only': covers[0]?.theme === 'dark' }]} id={'paper-' + entry.slug}>
+<article style={coverStyle} class:list={['manuscript-entry paper-row', { 'no-figure': !covers.length, 'dark-figure-only': covers[0]?.theme === 'dark' }]} id={'paper-' + entry.slug}>
   {covers.map(cover => <div class="paper-media" data-media-theme={cover.theme}>
     <a class="zoom-figure" href={cover.href} data-image-viewer aria-label={chinese ? '放大插图' : 'Enlarge illustration'}>
       <img class:list={{'cover-art': cover.art}} width="400" height="260" loading="lazy" decoding="async" src={cover.src} alt={cover.alt} />

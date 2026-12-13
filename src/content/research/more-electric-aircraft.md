@@ -22,6 +22,8 @@ scope:
     Where more-electric aircraft and electrified propulsion share technology and
     where their requirements differ
 order: 1
+imageOpacity: 100
+image: ./site-images/30e56500-3a25-4623-83dd-8a5a43f999b5-23458fc1.png
 ---
 <!-- editor:section id="researchsec1" kind="standard" hidden="false" -->
 ## My contribution

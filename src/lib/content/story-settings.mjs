@@ -165,6 +165,8 @@ export function resolveStory({site, projects, siteZh = site, projectsZh = projec
   const imageUrl = path => base + 'assets/site/' + path.slice('./site-images/'.length);
   const scale = site.media?.scale;
   const darkScale = site.media?.dark?.scale;
+  const opacity = site.media?.opacity;
+  const darkOpacity = site.media?.dark?.opacity;
   for (const slide of settings.slides) {
     if (!slide.enabled) continue;
     const content = sceneContent(slide, {site, projects, siteZh, projectsZh});
@@ -179,6 +181,8 @@ export function resolveStory({site, projects, siteZh = site, projectsZh = projec
       id:slide.id, seconds:slide.seconds, effect:slide.effect, backdrop:slide.backdrop, image, photo, content,
       imageScale:scale?.story?.[slide.id] ?? 100, imageScaleDark:darkScale?.story?.[slide.id],
       photoScale:scale?.avatar ?? 100, photoScaleDark:darkScale?.avatar,
+      imageOpacity:opacity?.story?.[slide.id] ?? 100, imageOpacityDark:darkOpacity?.story?.[slide.id],
+      photoOpacity:opacity?.avatar ?? 100, photoOpacityDark:darkOpacity?.avatar,
       ...(nightImage && {imageDark:imageUrl(nightImage)}),
       ...(slide.avatar && site.profile.avatarDark && {photoDark:site.profile.avatarDark}),
     });

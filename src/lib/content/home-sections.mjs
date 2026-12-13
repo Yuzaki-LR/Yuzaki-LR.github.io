@@ -1,5 +1,16 @@
 const pair = (en, zh = '') => ({ en, zh });
 
+export const defaultTitles = {
+  news: pair('News','近况'), publications: pair('Publications','已发表论文'),
+  manuscripts: pair('Manuscripts','研究稿件'), experience: pair('Experience','经历'),
+  education: pair('Education','教育背景'), awards: pair('Awards','奖项'),
+  projects: pair('Selected Projects','精选项目'), skills: pair('Technical skills','技术技能'),
+};
+export function sectionTitle(home, key, chinese = false) {
+  const lang = chinese ? 'zh' : 'en';
+  return home?.titles?.[key]?.[lang]?.trim() || defaultTitles[key][lang];
+}
+
 export const homeFields = {
   news: { text: '动态正文', date: '显示日期', linkText: '正文中要加链接的文字' },
   experience: { title: '经历名称', date: '起止时间', role: '身份与机构', description: '导师或工作内容' },
@@ -86,7 +97,10 @@ function hasKeys(value, keys, optional = []) {
     && Object.keys(value).every(key => keys.includes(key) || optional.includes(key));
 }
 
-export const entryImageFields = ['image','imageDark','imageScale','imageScaleDark'];
+export const entryImageFields = ['image','imageDark','imageScale','imageScaleDark','imageOpacity','imageOpacityDark'];
+export function validateMediaOpacity(value) {
+  if (!Number.isInteger(value) || value < 0 || value > 100) throw new Error('图片不透明度必须为 0–100% 的整数');
+}
 export function validateEntryImages(entry) {
   for (const src of [entry.image, entry.imageDark]) {
     if (src !== undefined && (typeof src !== 'string' || !/^\.\/site-images\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.png$/.test(src))) {
@@ -97,6 +111,9 @@ export function validateEntryImages(entry) {
     if (scale !== undefined && (!Number.isInteger(scale) || scale < 10 || scale > 200)) {
       throw new Error('图片缩放必须为 10–200% 的整数');
     }
+  }
+  for (const opacity of [entry.imageOpacity, entry.imageOpacityDark]) {
+    if (opacity !== undefined) validateMediaOpacity(opacity);
   }
 }
 
@@ -118,7 +135,14 @@ function validLink(href) {
 
 export function validateHome(home) {
   if (home === undefined) return defaultHome;
-  if (!hasKeys(home, panels)) throw new Error('首页栏目配置无效');
+  if (home?.titles !== undefined) {
+    if (!hasKeys(home.titles, [], Object.keys(defaultTitles)) ||
+        Object.values(home.titles).some(pair => !hasKeys(pair,['en','zh']) ||
+          ![pair.en,pair.zh].every(s => typeof s === 'string' && s.length <= 120))) {
+      throw new Error('栏目标题应为不超过 120 个字符的中英文文本');
+    }
+  }
+  if (!hasKeys(home, panels, ['titles'])) throw new Error('首页栏目配置无效');
   for (const panel of panels) {
     const fields = Object.keys(homeFields[panel]);
     const keys = Object.keys(newHomeEntry(panel));

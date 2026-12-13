@@ -1,10 +1,13 @@
 ---
-import { imageScaleStyle, projectCovers } from '../lib/content/render-model.mjs';
+import { imageStyle, projectCovers } from '../lib/content/render-model.mjs';
 import type { ComponentProps } from 'astro/types';
 import type ProjectDocument from './ProjectDocument.astro';
 
 interface Props {
-  project: ComponentProps<typeof ProjectDocument>['project'] & { frontmatter: {kind: string; shortTitle: string; thumbnail?: string; thumbnailDark?: string; thumbnailScale?:number; thumbnailScaleDark?:number} };
+  project: ComponentProps<typeof ProjectDocument>['project'] & { frontmatter: {
+    kind: string; shortTitle: string; thumbnail?: string; thumbnailDark?: string;
+    thumbnailScale?:number; thumbnailScaleDark?:number; thumbnailOpacity?:number; thumbnailOpacityDark?:number;
+  } };
   headingLevel: 'h2' | 'h3';
   base: string;
   chinese: boolean;
@@ -14,15 +17,16 @@ const { project, headingLevel: Heading, base, chinese, detailed } = Astro.props;
 const data = project.frontmatter;
 const href = base + (chinese ? 'zh/' : '') + 'projects/' + project.slug + '/';
 const covers = projectCovers(project, base);
+const coverStyle = imageStyle(data.thumbnailScale, data.thumbnailScaleDark, data.thumbnailOpacity, data.thumbnailOpacityDark);
 ---
-<article style={imageScaleStyle(data.thumbnailScale, data.thumbnailScaleDark)} class:list={['project-row paper-row', { 'no-figure': !covers.length, 'dark-figure-only': covers[0]?.theme === 'dark' }]} data-kind={data.kind}>
+<article style={coverStyle} class:list={['project-row paper-row', { 'no-figure': !covers.length, 'dark-figure-only': covers[0]?.theme === 'dark' }]} data-kind={data.kind}>
   {covers.map(cover => <a class="zoom-figure" data-media-theme={cover.theme} href={cover.href} data-image-viewer aria-label={(chinese ? '放大图片 · ' : 'Enlarge image · ') + data.shortTitle}>
     <img loading="lazy" decoding="async" src={cover.src} alt={cover.alt} />
     <span aria-hidden="true">⤢</span>
   </a>)}
   <div class="project-info">
     <Heading><a class="paper-title" href={href}>{data.title}</a></Heading>
-    <p class="project-category">{data.category} <span aria-hidden="true">·</span> {data.methods[0]}</p>
+    <p class="project-category">{data.category}{data.methods.length > 0 && <> <span aria-hidden="true">·</span> {data.methods[0]}</>}</p>
     <p>{data.summary}</p>
     {detailed && <p class="project-role"><strong>{chinese ? '负责工作' : 'Role'}</strong> {data.role}</p>}
     <a href={href} class="resource-link">{chinese ? '查看项目' : 'View project'} ↗</a>

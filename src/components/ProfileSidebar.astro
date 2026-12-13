@@ -7,16 +7,17 @@ interface Props {
     email: string | null; interests: string[];
     avatar: { mode: 'initials' | 'hidden' | 'image'; src?: string; alt?: string };
     avatarDark?: string;
-    avatarScale?: string;
+    avatarStyle?: string;
     links: { label: string; href: string }[];
   };
   schoolAnchor?: string;
   story: {enabled:boolean; label:string; duration:number};
   direction: string;
+  directionAlign?: string;
   chinese: boolean;
   base: string;
 }
-const { profile, direction, chinese, base, story, schoolAnchor } = Astro.props;
+const { profile, direction, directionAlign, chinese, base, story, schoolAnchor } = Astro.props;
 const initials = profile.name.trim().split(/\s+/).map(part => part[0]).join('');
 const dayOnly = profile.avatarDark ? 'light' : undefined;
 const intro: string = profile.intro;
@@ -27,7 +28,7 @@ const email = profile.email;
 <section id="about" class="profile" aria-labelledby="profile-name">
   <aside>
     {(profile.avatar.mode !== 'hidden' || profile.avatarDark) && <div class="portrait-frame"
-      style={profile.avatarScale} data-media-theme={profile.avatar.mode === 'hidden' ? 'dark' : undefined}>
+      style={profile.avatarStyle} data-media-theme={profile.avatar.mode === 'hidden' ? 'dark' : undefined}>
       {profile.avatar.mode === 'initials' && <div class="initials-art" data-media-theme={dayOnly} aria-hidden="true"><span>{initials}</span></div>}
       {profile.avatar.mode === 'image' && <img width="400" height="400" data-media-theme={dayOnly}
         loading={dayOnly ? 'lazy' : 'eager'} src={profile.avatar.src} alt={profile.avatar.alt ?? profile.name} />}
@@ -75,7 +76,7 @@ const email = profile.email;
     <p>{schoolIndex >= 0 && school && schoolAnchor
       ? <Fragment>{intro.slice(0,schoolIndex)}<a href={'#'+schoolAnchor}>{school}</a>{intro.slice(schoolIndex+school.length)}</Fragment>
       : intro}</p>
-    {direction && <Fragment set:html={renderSafeMarkdown(direction, {base})} />}
+    {direction && (directionAlign ? <div style={{textAlign:directionAlign}} set:html={renderSafeMarkdown(direction,{base})}/> : <Fragment set:html={renderSafeMarkdown(direction,{base})}/> )}
     {profile.interests.length > 0 && <ul class="interest-list" aria-label={chinese ? '研究兴趣' : 'Research interests'}>
       {profile.interests.map(item => <li>{item}</li>)}
     </ul>}

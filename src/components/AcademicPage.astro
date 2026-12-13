@@ -1,4 +1,5 @@
 ---
+import { sectionTitle } from '../lib/content/home-sections.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProfileSidebar from './ProfileSidebar.astro';
 import IntroStory from './IntroStory.astro';
@@ -46,8 +47,8 @@ const filters = [
 const published = site.research.filter(entry => entry.status === 'Published');
 const manuscripts = site.research.filter(entry => entry.status !== 'Published');
 const sections = [
-  {label:t('Publications','已发表论文'), entries:published},
-  {label:t('Manuscripts','研究稿件'), entries:manuscripts},
+  {label:sectionTitle(site.home,'publications',chinese), entries:published},
+  {label:sectionTitle(site.home,'manuscripts',chinese), entries:manuscripts},
 ].filter(section => section.entries.length > 0);
 const title = home ? [profile.name, profile.degree].filter(Boolean).join(' | ')
   : (review?.frontmatter.title ?? detail?.frontmatter.shortTitle ?? (projectsPage ? t('Projects','项目') : t('Research','研究'))) + ' | ' + profile.name;
@@ -57,7 +58,7 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
 ---
 <BaseLayout title={title} description={description} site={site} chinese={chinese} path={path}
   activeNav={home ? 'About' : (research || review) ? 'Research' : 'Projects'}>
-  {home && <ProfileSidebar profile={profile} base={local} story={story} schoolAnchor={site.experienceAnchor} direction={site.about.currentDirection} chinese={chinese}/>}
+  {home && <ProfileSidebar profile={profile} base={local} story={story} schoolAnchor={site.experienceAnchor} direction={site.about.currentDirection} directionAlign={site.about.directionAlign} chinese={chinese}/>}
   <div id="academic-content">
     {home && <News home={site.home} local={local} chinese={chinese}/>}
 
@@ -87,7 +88,7 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
     {home && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
     {(projectsPage || home) && <section class="reading-section" id="projects">
       <div class="section-line" id="projects-heading">
-        {home ? <h2>{t('Selected Projects','精选项目')}</h2> : <h1>{t('Projects','项目')}</h1>}
+        {home ? <h2>{sectionTitle(site.home,'projects',chinese)}</h2> : <h1>{t('Projects','项目')}</h1>}
         {home && <a href={local + 'projects/'}>{t('All projects','全部项目')} ↗</a>}
       </div>
       {filters.length > 2 && <div id="tagFilter" class="tag-filter" role="group" aria-label={t('Filter projects','筛选项目')} hidden>
