@@ -55,8 +55,6 @@ The model couples electrical, rotational-mechanical, moist-air and thermal, gas-
 
 <!-- editor:block id="life-img-ac-disturbance" type="image" hidden="false" width="100" -->
 ![](./images/ac-disturbance-c6e2238f.png)
-<!-- editor:block id="life-explanation-2" type="paragraph" hidden="false" -->
-
 <!-- editor:block id="life-source-measurements" type="paragraph" hidden="false" -->
 
 <!-- editor:section id="life-power-path" kind="standard" hidden="false" -->
