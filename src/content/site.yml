@@ -209,6 +209,297 @@ home:
         zh: ""
       hidden: false
 translations:
+  projects:life-support-system:title:
+    en: "Multi-Domain Life-Support Power and Control Simulation"
+    zh: "水下基地生命支持系统的多物理域建模与双层闭环控制"
+  projects:life-support-system:shortTitle:
+    en: "Life-Support Power and Control"
+    zh: "生命支持系统供电与控制仿真"
+  projects:life-support-system:category:
+    en: "Individual detailed-design project"
+    zh: "个人设计"
+  projects:life-support-system:role:
+    en: "Designer and modeller of the individually submitted detailed design"
+    zh: "独立完成供电电路设计、设备与舱内环境建模、闭环控制及联合仿真分析"
+  projects:life-support-system:summary:
+    en: "An individual Simulink/Simscape design coupling power conversion with electrical, water, atmospheric-gas, thermal, mechanical and humidity regulation for a future ocean habitat."
+    zh: "面向未来海洋栖居舱，使用 Simulink/Simscape 完成系统设计，将电能变换与电气、供水、舱内气体、热管理、机械及湿度调节耦合建模。"
+  projects:life-support-system:method:0:
+    en: "MATLAB/Simulink"
+    zh: "MATLAB/Simulink"
+  projects:life-support-system:method:1:
+    en: "Simscape Electrical"
+    zh: "Simscape Electrical"
+  projects:life-support-system:method:2:
+    en: "Simscape Fluids"
+    zh: "Simscape Fluids"
+  projects:life-support-system:method:3:
+    en: "Closed-loop control"
+    zh: "闭环控制"
+  projects:life-support-system:life-engineering-challenge:title:
+    en: "Engineering Challenge"
+    zh: "乘员需求与生命支持系统的用电负荷"
+  projects:life-support-system:block75d7dbfdeb154fb0be2c7ad2cf870f6e:body:
+    en: ""
+    zh: "水下基地需要连续供水、供氧，清除乘员呼出的二氧化碳，并在调节舱温的同时防止舱壁结露。我根据乘员用水、呼吸和散热引起的负荷变化，分析多台设备同时运行时的用电需求，以及设备启停对供电电压的影响。"
+  projects:life-support-system:life-model-scope:body:
+    en: ""
+    zh: "我依据[未来海洋栖居基地](/zh/projects/future-ocean-habitat/)的配电方案，在 MATLAB/Simulink 和 Simscape 中设计了从 **690 V 三相交流电源**到 **180 V 直流母线**的供电电路。母线是九路负载共用的供电线路，连接四台水泵、两台风机、一台压缩机以及电解制氧和冷凝除湿装置。"
+  projects:life-support-system:blockca06a8d1370642c4bf793ff94947dafc:alt:
+    en: "Image"
+    zh: "生命支持系统总模型：三相电源、功率变换电路、水处理、舱内气体及温湿度控制"
+  projects:life-support-system:blockca06a8d1370642c4bf793ff94947dafc:caption:
+    en: "Overall Model"
+    zh: "生命支持系统联合仿真模型"
+  projects:life-support-system:life-explanation-1:body:
+    en: ""
+    zh: "沿总图中部的蓝色线路，电能从左侧三相电源经整流、降压，分别送往右下方的水处理系统、上方的气体调节系统和右上方的空调与除湿系统。黑线传递控制指令与反馈信号，紫色区域记录各支路的功率、转速和环境参数。"
+  projects:life-support-system:life-coupled-architecture:title:
+    en: "Coupled System Architecture"
+    zh: "多物理域耦合与动态负载建模"
+  projects:life-support-system:life-loop-overview:body:
+    en: ""
+    zh: "为了模拟乘员用水对供电负荷的影响，我将**储水箱的水量平衡模型**与水泵电机、供电电路相连。这样，补水泵组的启动时刻由水箱剩余水量决定，运行时间则取决于泵组的供水能力和乘员的用水需求。"
+  projects:life-support-system:life-device-data:body:
+    en: ""
+    zh: "**从电机转速计算补水量。** 我参照设备的额定功率和转速设置电机参数。以淡化泵为例，电机产生的电磁转矩和泵轴上的负载转矩共同决定转速。模型根据转速估算产水流量，因此启动过程中，产水速率随电机转速逐步升高。"
+  projects:life-support-system:life-link-pump:body:
+    en: ""
+    zh: "**由储水量决定泵组启停。** 配水泵向乘员供水时，水箱储水量逐渐下降。降至设定下限后，取水泵、淡化泵和回收泵同时启动，母线电流随之增大。水箱补至上限后，三台泵停止运行，配水泵继续供水。"
+  projects:life-support-system:life-link-cabin:body:
+    en: ""
+    zh: "**舱内环境与设备功率的耦合。** 我将容积为 9,390 m³ 的舱室建模为定容湿空气舱。舱温和压力参与氧气、二氧化碳浓度的计算，舱温和相对湿度则用于计算露点。空调调节舱温时，冷凝管需要移除的热量也会变化，进而改变除湿支路的用电功率。"
+  projects:life-support-system:life-control-strategy:title:
+    en: "Control Strategy"
+    zh: "双层闭环控制：公共母线稳压与各子系统调节"
+  projects:life-support-system:life-control-layers:body:
+    en: "Supervisory feedback from oxygen, carbon-dioxide, water level, temperature and dew point produces enable signals and setpoints. The lower layer uses feedforward, PI correction, filtering and PWM to regulate the 180 V bus and actuator power. This is model control logic, not a real-time controller claim."
+    zh: "九路负载共用一条 180 V 直流母线。水泵或电解装置启停时，母线电流随之改变，而其他设备仍需稳定供电。为此，我按供电架构将控制系统分为两层，分别调节公共母线电压和各子系统的设备输出。"
+  projects:life-support-system:life-supervisory:body:
+    en: ""
+    zh: "**上层：公共母线电压控制。** 我将主降压变换器的输出电压设定为 180 V。当交流电源发生波动时，控制器根据整流后的电压调整降压比例；当设备启停引起母线电压偏离设定值时，控制器根据电压反馈修正输出。"
+  projects:life-support-system:life-execution:body:
+    en: ""
+    zh: "**下层：各子系统的闭环控制。** 供水系统根据水箱储水量决定补水泵组的启停，制氧系统根据氧气浓度控制电解装置。二氧化碳去除风机和冷凝除湿装置各有一台支路降压变换器，可分别调节风机转速和冷凝功率。"
+  projects:life-support-system:life-split-reason:body:
+    en: ""
+    zh: "**制氧支路与母线的协同调节。** 舱内氧气浓度降至下限时，下层控制器接通电解装置，母线负荷增加约 6 kW。上层控制器根据母线电压的变化调节主降压变换器，减小这次负载切换对其他支路的影响。氧气浓度恢复至上限后，下层控制器停止制氧，公共母线的电压目标仍为 180 V。"
+  projects:life-support-system:life-source-test:title:
+    en: "Power Generation"
+    zh: "三相交流电源与电压扰动试验"
+  projects:life-support-system:life-domain-coupling:body:
+    en: "The model couples electrical, rotational-mechanical, moist-air and thermal, gas-concentration and water-inventory behaviour. A disturbed 690 V three-phase source feeds a DC link and a regulated 180 V life-support bus. The conversion model includes current limiting, a pre-charge path, filtering, DC-link buffering and PWM-controlled buck conversion. Represented loads cover water intake, SWRO desalination, recovery and distribution, oxygen generation, carbon-dioxide removal, HVAC and humidity management; some are equivalent process loads rather than physical devices."
+    zh: "为检验交流配电电压短时下降或升高时，公共直流母线能否维持在 180 V 附近，我在模型中设置了 **690 V、50 Hz 的可编程三相交流电源**。我通过电源的幅值控制端分别施加欠压和过压扰动，并记录整流前后和降压后的电压变化。"
+  projects:life-support-system:life-series-rl:body:
+    en: ""
+    zh: "**供电线路的等效阻抗。** 水泵启动时，电流迅速增大，供电线路上的压降也随之增加。为了模拟这一过程，我将图中右侧的 RLC 模块配置为每相串联 1 mΩ 电阻和 100 μH 电感。电阻体现线路的压降和损耗，电感限制电流的变化速率，两者共同影响整流器输入端的电压。"
+  projects:life-support-system:life-img-ac-disturbance:alt:
+    en: ""
+    zh: "690 V 三相交流电源、两组阶跃扰动信号及输入侧测量电路"
+  projects:life-support-system:life-explanation-2:body:
+    en: ""
+    zh: "图中左侧每组的两个阶跃信号分别设定扰动的起止时刻。两者相减得到宽度约为 0.2 s 的脉冲，经增益模块换算为 120 V 的电压变化量。上方一组从 690 V 基准值中减去 120 V，下方一组加上 120 V，合成信号送入三相电源的 M 端。"
+  projects:life-support-system:life-source-measurements:body:
+    en: ""
+    zh: "线电压设定值在约 1.0–1.2 s 降至 570 V，在 1.4–1.6 s 升至 810 V，每次扰动结束后均恢复至 690 V。将右侧传感器记录的交流电压与后文的母线电压曲线按时间对齐，就能判断两次输入扰动对直流供电的影响。"
+  projects:life-support-system:life-power-path:title:
+    en: "Power Conversion"
+    zh: "整流、启动保护与两级降压"
+  projects:life-support-system:life-bus-start:body:
+    en: ""
+    zh: "三相交流电经二极管整流后，正常工况下的直流电压约为 900–1,000 V。我在整流器与主降压变换器之间接入 5 mF 滤波电容，以减小电压脉动。为抑制上电瞬间的电容充电电流，我在整流器出口设置限流器，并为滤波电容设计了预充电支路。"
+  projects:life-support-system:life-img-rectifier-buck:alt:
+    en: ""
+    zh: "整流器、预充电支路、主降压变换器、缓冲电容与两路二级降压变换器"
+  projects:life-support-system:life-explanation-3:body:
+    en: ""
+    zh: "左侧红色虚线框中，0.3 Ω 预充电电阻限制滤波电容的初始充电电流。随后，定时开关闭合，电流绕过预充电电阻，减少正常运行时的损耗。并联的泄放电阻则为断电后的电容提供放电通路。"
+  projects:life-support-system:life-two-bucks:body:
+    en: ""
+    zh: "**第一级降压**将整流后的电压降至 180 V，为九路负载提供公共电源。负荷突增时，母线上的缓冲电容释放储能，减小电压跌落。图中右侧的**第二级降压**分别为二氧化碳去除风机和冷凝除湿装置提供可调电压，使两个子系统能按各自的需求改变用电功率。"
+  projects:life-support-system:life-buck-loop:title:
+    en: "DC Link to 180 V Buck PWM Control System"
+    zh: "180 V 直流母线的闭环稳压"
+  projects:life-support-system:life-buck-feedforward:body:
+    en: ""
+    zh: "在上层电压控制回路中，我将输入电压前馈与输出电压反馈相结合，调节主降压变换器的占空比。占空比表示开关在每个周期内的导通时间占比。"
+  projects:life-support-system:life-buck-command:body:
+    en: ""
+    zh: "**前馈调节响应输入电压的变化。** 图中的 Supply_Voltage 为整流后的直流电压。控制器将 180 V 参考电压除以经限幅处理的整流电压，得到前馈占空比。整流电压下降时，占空比增大；整流电压升高时，占空比减小。"
+  projects:life-support-system:block3e053178b0f54fde9468d160f6923bd2:alt:
+    en: "Image"
+    zh: "180 V 母线的输入电压前馈、输出电压反馈与占空比计算"
+  projects:life-support-system:block3e053178b0f54fde9468d160f6923bd2:caption:
+    en: "180 V DC Bus Buck Converter Closed-Loop PWM Control System"
+    zh: "180 V 直流母线降压控制"
+  projects:life-support-system:life-explanation-7:body:
+    en: ""
+    zh: "**反馈调节修正母线电压偏差。** 右上方的 DCBus 为公共母线电压。该信号经时间常数为 20 ms 的低通滤波器衰减高频波动后，与参考电压比较。比例积分（PI）控制器根据当前偏差及其累积值计算修正量，并将其叠加到前馈占空比上。"
+  projects:life-support-system:life-bus-trace:body:
+    en: "Under the documented disturbance and load-switching sequence, the simulated 180 V bus remained close to its reference while DC-link voltage and current changed. The reported traces also cover motor speed, gas states, cabin temperature, dew point, water level and PWM signals; no exact ripple, settling-time or universal-stability claim is made."
+    zh: "**仿真结果。** 在前述两次扰动中，以下三组曲线分别记录变换器两侧的电压、占空比指令和电流。"
+  projects:life-support-system:life-img-bus-response:alt:
+    en: ""
+    zh: "直流中间环节与 180 V 母线的电压、电流及主降压变换器占空比曲线"
+  projects:life-support-system:life-explanation-13:body:
+    en: ""
+    zh: "上图黄线表示整流后的电压。交流电源短时欠压、过压时，整流后的电压分别约为 770 V 和 1,100 V。中图显示占空比指令先增大、后减小。同期上图蓝线仅短时偏离 180 V，随后回到设定值附近。下图蓝线显示，母线电流则随设备启停明显变化。"
+  projects:life-support-system:life-water-treatment:title:
+    en: "Water Desalination, Distribution, Intake and Recovery Systems"
+    zh: "取水、海水淡化、回收与配水"
+  projects:life-support-system:life-water-design:body:
+    en: ""
+    zh: "为了在淡化装置间歇运行期间持续向乘员供水，我在制水端与用水端之间设置储水箱，并根据取水、淡化、回收和配水四台泵各自的额定功率与转速建立电机模型。"
+  projects:life-support-system:life-img-pump-motors:alt:
+    en: ""
+    zh: "取水、反渗透淡化、回收与配水四路电机及其转速传感器"
+  projects:life-support-system:life-explanation-4:body:
+    en: ""
+    zh: "上排的取水泵向海水反渗透（SWRO）装置输送海水，淡化泵为反渗透过程提供压力。下排的回收泵和配水泵分别向水箱补入回收水、从水箱向用水点供水。右下方的随机负载转矩用来模拟乘员用水需求的波动。"
+  projects:life-support-system:life-water-account:body:
+    en: ""
+    zh: "**由电机转速估算产水速率。** 基地日用水需求约为 1,004 L，预留 20% 余量后，设计产水量约为 1,205 L/天。我将设计产水量除以淡化泵电机的额定转速 1,450 r/min，得到下图中的换算系数 0.831。仿真时，模型将电机转速乘以这一系数，得到以 L/天表示的产水速率。"
+  projects:life-support-system:blockf144bfcd6448445a8440f35a3686c2eb:alt:
+    en: "Image"
+    zh: "水箱储水量计算、上下限判断与三台补水泵的启停信号"
+  projects:life-support-system:blockf144bfcd6448445a8440f35a3686c2eb:caption:
+    en: "Water Desalination, Distribution, Intake and Recovery Pump Control System"
+    zh: "储水量反馈与补水控制"
+  projects:life-support-system:life-explanation-9:body:
+    en: ""
+    zh: "图中下方三路转速信号分别来自淡化泵、回收泵和配水泵。模型将产水流量与回收流量相加，再减去配水流量，对所得净流量进行时间积分，得到水箱储水量。取水泵输送的是海水，因此其流量不直接计入淡水储量。"
+  projects:life-support-system:life-water-switching:title:
+    en: "Water Control Subsystem"
+    zh: "水箱储水量与泵组启停"
+  projects:life-support-system:life-tank-schedule:body:
+    en: ""
+    zh: "为避免水量在单一阈值附近波动时泵组反复启动，我采用**滞环控制**：储水量降至 **600 L** 时，同时启动取水、淡化和回收泵；升至 **1,200 L** 时，三台泵同时停止。两个阈值之间保持此前的运行状态。"
+  projects:life-support-system:life-clock:body:
+    en: ""
+    zh: "为了在 10 s 的仿真窗口中观察完整的补水周期，我将水量积分的时间尺度放大 60,408 倍，约对应七天用水过程。这一时间换算只用于储水量，电机功率和产水速率仍按原有单位计算。"
+  projects:life-support-system:life-img-pump-speeds:alt:
+    en: ""
+    zh: "四台水泵的仿真转速随时间的变化"
+  projects:life-support-system:life-explanation-17:body:
+    en: ""
+    zh: "仿真开始约 0.8 s 后，水箱首次补满。回收泵（左上）、取水泵（右上）和淡化泵（右下）的转速同时降至零，而配水泵（左下）仍以约 2,900 r/min 的转速运行。"
+  projects:life-support-system:life-img-freshwater-cycle:alt:
+    en: ""
+    zh: "反渗透淡化装置产水速率与水箱储水量的对应关系"
+  projects:life-support-system:life-explanation-18:body:
+    en: ""
+    zh: "上方为淡化装置的产水速率，下方为水箱储水量。停止制水后，配水泵继续供水，储水量逐渐下降。约在 7.4 s，储水量降至 600 L，补水泵组重新启动。产水速率恢复至约 1,200 L/天，储水量随之回升。"
+  projects:life-support-system:life-electrolyser:title:
+    en: "O₂ Generation"
+    zh: "电解制氧与氧气浓度控制"
+  projects:life-support-system:life-gas-balance:body:
+    en: ""
+    zh: "乘员持续消耗氧气，电解装置则可以间歇运行。为确定制氧装置的容量，我在每日耗氧量 9.568 kg 的基础上预留 20% 的余量，得到约 **11.48 kg/天**的设计制氧量。"
+  projects:life-support-system:life-oxygen-demand:body:
+    en: ""
+    zh: "我用 5.4 Ω 的等效电阻表示电解装置的用电特性。在 180 V 下，该支路消耗 **6 kW** 电功率，模型按此功率将制氧速率标定为约 1.33 × 10⁻⁴ kg/s。运行时，母线电压改变会影响电解功率，制氧速率也随之变化。模型扣除随乘员活动波动的耗氧速率，再对净产氧速率积分，得到舱内氧气存量。"
+  projects:life-support-system:block3765f880ee14457789b15c77fdecca0d:alt:
+    en: "Image"
+    zh: "气体质量平衡、二氧化碳去除风机调速及电解制氧启停控制"
+  projects:life-support-system:block3765f880ee14457789b15c77fdecca0d:caption:
+    en: "O2/CO2 Management Control System (a) Simulink/Simscape implementation of the O2/CO2 management control system. (b) CO2 removal system control logic. (c) O2 electrolyser hysteresis control logic."
+    zh: "电解制氧与二氧化碳去除控制"
+  projects:life-support-system:life-explanation-8:body:
+    en: ""
+    zh: "图（a）右侧将氧气质量、舱温和压力换算为氧气浓度。图（c）对应制氧启停逻辑：氧气浓度降至 20.5% 时接通电解装置，升至 21.5% 时断开。图（b）为二氧化碳去除风机的调速逻辑。"
+  projects:life-support-system:life-carbon-removal:title:
+    en: "CO₂ Removal Fan"
+    zh: "二氧化碳去除与风机转速控制"
+  projects:life-support-system:life-air-fan:body:
+    en: ""
+    zh: "乘员呼出的二氧化碳需要通过独立的去除装置处理。舱内二氧化碳浓度低于 **400 ppm** 时，风机的目标转速为零；达到阈值时，控制器依据所需的去除速率、浓度、温度和压力计算目标转速。"
+  projects:life-support-system:life-speed-feedback:body:
+    en: ""
+    zh: "气体调节图（b）中的控制器将目标转速换算为前馈占空比，再用 PI 控制器根据转速偏差修正占空比。修正后的指令通过脉宽调制（PWM）改变开关的导通时间，调节风机端电压。"
+  projects:life-support-system:life-carbon-return:body:
+    en: ""
+    zh: "我将转速传感器的反馈信号同时接入风机调速器和二氧化碳去除模型。前者利用转速偏差调节供电，后者根据风机当前转速估算去除速率，使风机从启动到稳定运行期间的转速变化反映在舱内浓度曲线上。"
+  projects:life-support-system:life-thermal-hvac:title:
+    en: "HVAC"
+    zh: "舱温调节与热负荷变化"
+  projects:life-support-system:life-temperature:body:
+    en: ""
+    zh: "乘员活动产生的热量随时间变化，即使目标温度不变，舱内所需的加热或冷却功率也会变化。为评估空调能否在这种扰动下调节舱温，我在定容湿空气舱模型中加入随机热负荷，并在 **15–30 °C** 的设计范围内改变舱温设定值。"
+  projects:life-support-system:life-img-moist-air:alt:
+    en: ""
+    zh: "定容湿空气舱与风机、冷凝管、气水分离器及再热管构成的空气循环回路"
+  projects:life-support-system:life-explanation-6:body:
+    en: ""
+    zh: "图中右侧的控制器比较舱温与设定值。舱温高出设定值 0.2 °C 时开始冷却，回到设定值时停止冷却；低于设定值 0.2 °C 时开始加热。模型结合压缩机电机转速计算加热或冷却功率，通过左侧的受控热源改变舱温。"
+  projects:life-support-system:life-humidity:title:
+    en: "Humidity Management System"
+    zh: "露点控制与冷凝除湿"
+  projects:life-support-system:life-targets:body:
+    en: "Documented model targets are water inventory 600–1200 L, desalination about 1200 L/day, oxygen 20.5–21.5%, carbon dioxide near 400 ppm, cabin temperature 15–30 °C and dew point below 12 °C. They are targets, not experimental outcomes."
+    zh: "露点是空气冷却至水蒸气开始凝结时的温度。即使舱温已达标，温度低于露点的舱壁仍可能结露。因此，我将露点作为除湿控制的依据，并用随机变化的水蒸气输入模拟乘员活动带来的湿度扰动。"
+  projects:life-support-system:life-dehumidifier:body:
+    en: ""
+    zh: "在湿空气循环回路中，风机将舱内空气送入冷凝管。部分水蒸气遇冷凝结后，分离器排出凝结水。为避免送风温度过低，除湿后的空气经再热后返回舱内。"
+  projects:life-support-system:block00a75a8f216148d39a5af729a9ca91f5:alt:
+    en: "Image"
+    zh: "舱内热湿扰动、露点计算、除湿控制及冷凝负载的占空比计算"
+  projects:life-support-system:block00a75a8f216148d39a5af729a9ca91f5:caption:
+    en: "HVAC and Humidity Management Control System"
+    zh: "舱温和露点控制"
+  projects:life-support-system:life-explanation-10:body:
+    en: ""
+    zh: "图中左侧的湿度控制器根据舱温与相对湿度计算露点。露点升至 12 °C 时，控制器增加冷凝管的冷却功率并启动再热；降至 9.5 °C 时停止再热。此时冷凝支路仍为冷却空气消耗电能，用电功率随舱温变化。"
+  projects:life-support-system:life-condensation:body:
+    en: ""
+    zh: "**冷凝支路的电功率由冷却需求决定。** 我以 10 °C 为计算基准，按舱温与基准温度之差估算基础冷却功率，再叠加除湿所需的额外冷却功率。模型中冷却功率与电功率之比为 3，因此 63 kW 的冷却功率上限对应约 21 kW 的用电功率。控制器据此调节降压变换器的占空比，模型再根据支路电功率计算冷凝管从空气中移除的热量。"
+  projects:life-support-system:life-simulation-evidence:title:
+    en: "Simulation Evidence"
+    zh: "舱内环境与设备功率的联合仿真"
+  projects:life-support-system:life-response-test:body:
+    en: ""
+    zh: "为考察环境变化对供电负荷的影响，我在一次仿真中改变空调设定温度，同时模拟用水需求、耗氧量、二氧化碳产生量和舱内热湿负荷的随机波动。以下三幅图采用相同的仿真时间轴。"
+  projects:life-support-system:life-img-cabin-response:alt:
+    en: ""
+    zh: "上排为制氧速率和氧气浓度，中排为二氧化碳去除速率和浓度，下方为舱温、设定温度及露点"
+  projects:life-support-system:life-explanation-19:body:
+    en: ""
+    zh: "上排左图为电解装置的制氧速率，右图为舱内氧气浓度。当制氧速率降至零时，氧气浓度由 21.5% 逐渐下降至 20.5%，随后制氧恢复。中排左图显示二氧化碳去除速率随风机运行而变化，右图显示浓度在 400 ppm 附近波动。"
+  projects:life-support-system:life-combined-response:body:
+    en: ""
+    zh: "下部橙线为舱温设定值，黄线为仿真舱温。设定值每隔 2 s 改变一次，依次为 20、30、21、16 和 30 °C。蓝线表示露点，两次接近 12 °C 后均回落至约 9.5 °C。"
+  projects:life-support-system:life-img-environment-power:alt:
+    en: ""
+    zh: "压缩机、冷凝除湿负载、两台风机及电解制氧负载的功率曲线"
+  projects:life-support-system:life-explanation-14:body:
+    en: ""
+    zh: "底部曲线显示，电解装置在约 3.5–4.1 s 和 7.6–8.2 s 内均未耗电。对照右上方的冷凝支路功率和上一幅图的舱温，3.8 s 时舱温约 30 °C，冷凝支路约需 21 kW；7.9 s 时舱温约 16 °C，该支路约需 6 kW。"
+  projects:life-support-system:life-power-summary:body:
+    en: ""
+    zh: "我将九路负载的支路功率相加，再将同一时刻的负载总功率与交流电源的输入功率进行比较。"
+  projects:life-support-system:life-img-source-load-power:alt:
+    en: ""
+    zh: "三相电源输入功率、九路负载总功率及局部放大曲线"
+  projects:life-support-system:life-explanation-11:body:
+    en: ""
+    zh: "蓝线表示九路负载的总功率。**在电解装置停机的两个时段内，3.8 s 时的总功率约为 28 kW，7.9 s 时约为 14 kW。** 总功率相差约 14 kW，其中冷凝支路的功率相差约 15 kW，其余支路的变化抵消了部分差值。这一结果表明，评估供电需求时，除了设备的启停状态，还需考虑舱温对冷凝负荷的影响。"
+  projects:life-support-system:life-model-limitations:title:
+    en: "Model Limitations and Next Steps"
+    zh: "储能电容与累计能量分析"
+  projects:life-support-system:life-energy-ratio:body:
+    en: "For the documented model configuration, the cumulative simulated input-output energy ratio is approximately 97.6%. This is a cumulative simulated input-output energy ratio, not measured physical-system or converter efficiency. Some average-value converter elements in the model use fixed idealised 100% efficiency settings. Instantaneous ratios can exceed unity when DC-link and buffer capacitors release stored energy; the report does not interpret this as physical efficiency above one."
+    zh: "输入与负载功率图中，红框下方放大了约 2.3 s 前后的波形。黄色的三相输入功率呈周期性脉动，蓝色的负载总功率相对连续。两者瞬时出现差额时，直流中间环节与母线上的电容通过充放电缓冲功率变化。"
+  projects:life-support-system:life-power-comparison:body:
+    en: ""
+    zh: "电容放电时，负载功率可能暂时高于电源输入功率。因此，我分别对三相输入功率和九路负载总功率进行时间积分，将同一时段内的负载累计用电量与电源累计输入电能进行比较。"
+  projects:life-support-system:life-img-energy-ratio:alt:
+    en: ""
+    zh: "仿真期间九路负载累计用电量与三相电源累计输入电能的比值"
+  projects:life-support-system:life-explanation-24:body:
+    en: ""
+    zh: "启动阶段，部分输入电能用于给电容充电。随着仿真进行，累计能量比逐渐趋于平稳。图中右端光标在 9.89 s 处的读数为 **97.604%**，黄色虚线标注的 97.7% 为参考值。"
+  projects:life-support-system:life-future-fidelity:body:
+    en: "The model retains rated-point device models and empirical gains. Higher-fidelity manufacturer maps, detailed SWRO and HVAC process models, thermal ports, ageing, fault modes and experimental validation remain future work; the present evidence does not establish hardware performance or validated digital-twin fidelity."
+    zh: "主降压变换器和冷凝支路的降压变换器均采用平均值模型，效率参数设为 100%。在这一仿真配置下，九路负载的累计用电量约占三相电源累计输入电能的 97.6%。"
   projects:future-ocean-habitat:title:
     en: "Future Ocean Habitat"
     zh: "未来海洋栖居基地"

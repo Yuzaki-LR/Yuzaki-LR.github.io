@@ -10,6 +10,8 @@ import ManuscriptEntry from './ManuscriptEntry.astro';
 import { loadSiteRepository } from '../lib/content/repository.mjs';
 import { toPublicSiteModel } from '../lib/content/render-model.mjs';
 import { localizeDraft } from '../lib/content/translations.mjs';
+import { parseProjectFile } from '../lib/content/project-file.mjs';
+import lifeSupportEnglish from '../lib/content/life-support.en.md?raw';
 import { resolveStory } from '../lib/content/story-settings.mjs';
 import News from './News.astro';
 import AircraftReview from './AircraftReview.astro';
@@ -36,7 +38,11 @@ const review = path === reviewPath
   : undefined;
 const slug = path.startsWith('projects/') ? path.slice(9) : null;
 const projects = (chinese ? translated : repository).projects.map(({document}) => document);
-const detail = slug ? projects.find(project => project.slug === slug) : null;
+const projectDetail = slug ? projects.find(project => project.slug === slug) : null;
+// Keep the published English article while the expanded sections are Chinese-only.
+const detail = !chinese && slug === 'life-support-system' && projectDetail?.sections.some(
+  section => section.blocks.some(block => block.type === 'paragraph' && !block.markdown?.trim())
+) ? { ...parseProjectFile(lifeSupportEnglish), slug } : projectDetail;
 const tiger = projects.find(project => project.slug === 'tiger');
 const shown = projects.filter(project => !home || project.frontmatter.featured);
 const filters = [
