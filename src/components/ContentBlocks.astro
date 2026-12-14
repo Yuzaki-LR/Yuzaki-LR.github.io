@@ -6,8 +6,8 @@ import { imageOpacityStyle } from '../lib/content/render-model.mjs';
 import { hasFigureParagraphs } from '../lib/content/translations.mjs';
 
 interface Block { id: string; type: string; hidden: boolean; markdown?: string; raw?: string; width?: number; align?: 'left' | 'center' | 'right' | 'justify'; fontSize?: number; opacity?: number; opacityDark?: number }
-interface Props { blocks: Block[]; projectSlug: string; base?: string }
-const { blocks, projectSlug, base = '/' } = Astro.props;
+interface Props { blocks: Block[]; projectSlug: string; base?: string; figureSizes?: ReadonlyMap<string, { width: number; height: number }> }
+const { blocks, projectSlug, base = '/', figureSizes } = Astro.props;
 const figureParagraphs = hasFigureParagraphs(projectSlug);
 const visible = blocks.filter((block) => !block.hidden);
 const groups: Array<{ kind: 'content' | 'evidence'; blocks: Block[] }> = [];
@@ -22,10 +22,16 @@ function imageParts(block: Block) {
   if (!parsed) return null;
   // Keep fine labels legible when the author has explicitly chosen a full-width figure.
   const fullWidth = block.width === 100;
+  const caption = parsed.caption?.replace(/^Fig\.\s*/i, '');
+  const captionTitle = projectSlug === 'life-support-system' && parsed.source === './images/hvac-control-fc34f9dd.png'
+    ? caption?.match(/^(?:Figure 12\. [^.]+\.|图 12｜[^。]+。)/)?.[0]
+    : undefined;
   return {
     alt: parsed.alt,
+    size: figureSizes?.get(parsed.source),
     src: toPublicAssetHref({ kind: 'project', slug: projectSlug, relativeSource: parsed.source, base }),
-    caption: parsed.caption?.replace(/^Fig\.\s*/i, ''),
+    caption,
+    captionTitle,
     width: block.width ?? 100,
     align: block.align ?? 'left',
     opacityStyle: imageOpacityStyle(block.opacity, block.opacityDark),
@@ -42,12 +48,13 @@ function imageParts(block: Block) {
     <figure data-align={image.align} style={`--figure-width:${image.width}%;--figure-gap:${((100-image.width)*0.0125).toFixed(4)}rem;`}>
       <a class="evidence-link" href={image.src} data-image-viewer>
         <img style={image.opacityStyle} src={image.preview} srcset={image.srcset}
+          width={image.size?.width} height={image.size?.height}
           sizes={image.srcset ? `(max-width: 680px) 100vw, ${Math.round(800*image.width/100)}px` : undefined}
           alt={image.alt} loading="lazy" decoding="async" />
       </a>
       {image.caption && (figureParagraphs
         ? <p class="content-block figure-explanation">{image.caption}</p>
-        : <figcaption>{image.caption}</figcaption>)}
+        : <figcaption>{image.captionTitle && <strong>{image.captionTitle}</strong>}{image.caption.slice(image.captionTitle?.length ?? 0)}</figcaption>)}
     </figure>
   )}</div> : null;
 })}

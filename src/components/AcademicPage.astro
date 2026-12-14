@@ -43,6 +43,15 @@ const projectDetail = slug ? projects.find(project => project.slug === slug) : n
 const detail = !chinese && slug === 'life-support-system' && projectDetail?.sections.some(
   section => section.blocks.some(block => block.type === 'paragraph' && !block.markdown?.trim())
 ) ? { ...parseProjectFile(lifeSupportEnglish), slug } : projectDetail;
+// Reserve space before lazy images load so direct chapter jumps stay aligned.
+const figureSizes = new Map<string, { width: number; height: number }>();
+if (slug === 'life-support-system') {
+  const images = repository.projects.find(project => project.slug === slug)?.images ?? [];
+  for (const { relativeSource, bytes } of images) {
+    // The repository validates local PNGs. IHDR stores width and height at offsets 16 and 20.
+    figureSizes.set(relativeSource, { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
+  }
+}
 const tiger = projects.find(project => project.slug === 'tiger');
 const shown = projects.filter(project => !home || project.frontmatter.featured);
 const filters = [
@@ -107,7 +116,7 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
     {projectsPage && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
     {detail && <article class="project-document">
       <a class="breadcrumb" href={local + 'projects/'}>← {t('All projects','全部项目')}</a>
-      <ProjectDocument project={detail} base={base} chinese={chinese} />
+      <ProjectDocument project={detail} base={base} chinese={chinese} figureSizes={figureSizes} />
     </article>}
   </div>
   {home && <IntroStory {...storyProps}/>}
