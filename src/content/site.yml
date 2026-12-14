@@ -209,6 +209,357 @@ home:
         zh: ""
       hidden: false
 translations:
+  projects:future-ocean-habitat:title:
+    en: "Future Ocean Habitat"
+    zh: "未来海洋栖居基地"
+  projects:future-ocean-habitat:shortTitle:
+    en: "Future Ocean Habitat"
+    zh: "未来海洋栖居基地"
+  projects:future-ocean-habitat:category:
+    en: "Integrated Design Project"
+    zh: "综合设计项目"
+  projects:future-ocean-habitat:role:
+    en: "Team Leader and Project Lead · Technical Lead · Team Coordinator"
+    zh: "组长兼项目负责人 · 技术负责人 · 团队协调人"
+  projects:future-ocean-habitat:summary:
+    en: "I led a team of six in designing an offshore research base for eight crew members. The design supports long-term habitation and research without shore power and with limited resupply by ship. The base supports seabed surveys and mining at a depth of 4,000 m, as well as direct ocean carbon capture. During normal operation, the living quarters are heated with waste heat recovered from the servers in the underwater data centre."
+    zh: "我带领 6 人团队设计了一座远海科研基地，目标是使 8 名乘员在没有岸电、船舶补给有限的条件下长期生活和工作。基地支持水深 4,000 m 处的海底勘察与采矿以及海洋直接碳捕集，并设有水下数据中心。基地正常运行时，服务器余热用于居住舱供暖。"
+  projects:future-ocean-habitat:method:0:
+    en: "AutoCAD"
+    zh: "AutoCAD"
+  projects:future-ocean-habitat:method:1:
+    en: "Electrical load analysis"
+    zh: "电力负荷分析"
+  projects:future-ocean-habitat:method:2:
+    en: "Thermal modelling"
+    zh: "热力建模"
+  projects:future-ocean-habitat:method:3:
+    en: "MATLAB"
+    zh: "MATLAB"
+  projects:future-ocean-habitat:foh-role-contribution:title:
+    en: "Project Leadership and Technical Contributions"
+    zh: "项目领导与技术贡献"
+  projects:future-ocean-habitat:foh-role-summary:body:
+    en: "I coordinated the project from site selection through to system integration and conducted the final review of all six subsystems. **I led the design of four subsystems**: energy (electrical and thermal); communications, monitoring and control; the underwater data centre (UDC); and life support."
+    zh: "我统筹了从基地选址到系统集成的工作。项目共设 6 个子系统，均由我负责最终审核，**其中 4 个由我主导设计**，分别为能源系统（包括电能和热能）、通信与监测控制系统、水下数据中心（UDC）以及生命支持系统。"
+  projects:future-ocean-habitat:block0a2fd2a6f1b8462b9ac5a74249260551:body:
+    en: "The computer-aided design (CAD) model below shows the overall layout of the base and the locations of key components. It covers energy, life support, control and communications, the UDC, direct ocean carbon capture and seabed mining. The base comprises a surface platform and a submerged section. The surface platform is used primarily for growing crops and also houses the carbon capture and power generation equipment. The living quarters and the UDC are located primarily below the surface."
+    zh: "下图展示了基地 CAD 模型的总体架构及关键设备布局，涵盖能源、生命支持、控制与通信、UDC、海洋直接碳捕集及海底采矿系统。基地分为水上和水下两部分。海面平台主要用于作物种植，并布置了海洋直接碳捕集设备和发电系统。乘员居住区、UDC 等主要位于水下。"
+  projects:future-ocean-habitat:foh-overview:alt:
+    en: "CAD overview with red arrows linking the surface power platform, underwater living quarters, servers and seabed equipment to detailed views."
+    zh: "基地 CAD 总览，红色箭头将海面发电平台、水下居住舱、服务器和海床设备与局部详图相连。"
+  projects:future-ocean-habitat:foh-overview:caption:
+    en: "The red arrows link the equipment locations in the assembly drawing to the detailed views. The two green units at the lower right represent the server groups (17). The pump and heat exchanger (18) below them cool the servers."
+    zh: "沿红色箭头可以从基地总装图找到各设备的安装位置。右下方两组绿色设备为服务器（17），下方的水泵和换热器（18）为服务器散热。"
+  projects:future-ocean-habitat:foh-interfaces:body:
+    en: "When power is scarce, limiting UDC computing capacity frees power for life support but reduces the waste heat available to the living quarters. A separate thermal management system must then recover heat from equipment outside the UDC to heat the base. The base also requires seven days of basic heating if either the heating system or the power supply fails. I therefore designed the power supply and heating systems in conjunction with the UDC power requirements. Cooling capacity determines how much computing capacity can remain in service, while heat demand determines how much waste heat is recovered. An independent backup heat source maintains heating when the servers shut down."
+    zh: "供电不足时，限制 UDC 算力可优先保障生命支持系统的供电，但也会减少居住舱可利用的余热。此时需由另一套独立的热管理系统回收 UDC 以外设备的余热，为基地供暖。此外，还需在供暖系统或电力系统失效的紧急情况下，保障基地七天的基本供暖需求。因此，我在设计中统筹考虑了供电、UDC 功耗与供暖之间的关系：冷却能力决定可维持的算力，用热需求决定余热回收量，独立的备用热源则保障服务器停机期间的供暖。"
+  projects:future-ocean-habitat:foh-integration:alt:
+    en: "Block diagram linking the structural, energy, life support and control systems to the carbon capture, data centre and mining modules."
+    zh: "系统总框图连接结构、能源、生命支持与控制系统，以及碳捕集、数据中心和采矿模块。"
+  projects:future-ocean-habitat:foh-integration:caption:
+    en: "For the UDC, the blue arrows indicate the supply of electricity from the distribution system to the servers. The red arrows trace two paths for server heat. Part is recovered for space heating, and the seawater cooling system removes the remainder."
+    zh: "以水下数据中心为例，蓝色箭头表示配电系统向服务器供电，红色箭头表示服务器的余热一部分用于舱室供暖，其余通过海水冷却系统排出。"
+  projects:future-ocean-habitat:block1d45455abec9442cbd5e2bd1a6504d41:body:
+    en: "The diagram above shows how energy flows between the subsystems of the base."
+    zh: "上图展示了基地各系统模块之间的能量流动关系。"
+  projects:future-ocean-habitat:foh-design-context:title:
+    en: "Site selection, overall layout and design of the main living quarters"
+    zh: "基地选址、总体布局与核心居住区设计"
+  projects:future-ocean-habitat:foh-design-overview:body:
+    en: "The crew must live and conduct research underwater, maintain inspection vehicles and support seabed operations. We screened the designated sea area using water depth, seabed slope, currents, temperature, salinity, the distribution of seabed organisms and the boundaries established under international seabed mining policies. We then excluded areas subject to environmental protection or operating permit restrictions. We selected a candidate area in the Pacific Ocean with a radius of approximately 25 km, centred near **13.5° N, 129.7° W**."
+    zh: "乘员既要在水下生活和开展研究，也要维护巡检航行器、支持海床作业。我们首先依据水深、海床坡度、洋流、温度、盐度、海底生物分布及国际海底采矿政策划定的区域，在给定海域内进行初筛。随后排除受环境保护和作业许可限制的区域，最终选定太平洋 **北纬 13.5°、西经 129.7°** 附近半径约 25 km 的候选海域。"
+  projects:future-ocean-habitat:foh-depths:body:
+    en: "Photovoltaic panels occupy the surface platform, with wave energy converters arranged around its perimeter. We placed the living quarters underwater to reduce crew exposure to wind and waves. The UDC is designed for a depth of **150 m**, whereas the mining equipment operates on the seabed at approximately **4.6 km**."
+    zh: "光伏板布置在海面平台上，波浪能发电装置环绕平台。为减小风浪对船员的影响，我们将居住区布置在水下。水下数据中心按 **150 m** 水深设计，采矿设备则位于约 **4.6 km** 深的海床上。"
+  projects:future-ocean-habitat:foh-assembly:alt:
+    en: "Three-dimensional assembly showing the circular deck, four columns, square pontoon, lift shaft and living quarters below."
+    zh: "三维总装图中可见圆形甲板、四根立柱、方形浮箱、升降通道和下方的居住舱。"
+  projects:future-ocean-habitat:foh-assembly:caption:
+    en: "Four columns connect the circular deck to the square pontoon. The central lift shaft provides crew access between the surface platform and the underwater living quarters."
+    zh: "四根立柱将圆形甲板与方形浮箱相连。船员通过平台中央的升降通道往返水下居住区和海面。"
+  projects:future-ocean-habitat:foh-lift:alt:
+    en: "Cross-section of the lift shaft and enlarged detail of the internal ring stiffeners."
+    zh: "升降通道剖面与内部环形加强筋的局部放大图。"
+  projects:future-ocean-habitat:foh-lift:caption:
+    en: "The enlarged view at the lower right shows the wall of the lift shaft. We spaced ring stiffeners evenly along the inner wall to limit deformation under external water pressure."
+    zh: "右下角放大了升降通道的筒壁。为减小海水压力造成的变形，我们沿内壁等间距布置了环形加强筋。"
+  projects:future-ocean-habitat:foh-pods:alt:
+    en: "Plan view of the peripheral cylindrical modules and a section through a watertight bulkhead."
+    zh: "外围筒形舱俯视图与水密隔舱壁剖面。"
+  projects:future-ocean-habitat:foh-pods:caption:
+    en: "The left panel shows the cylindrical modules around the perimeter of the living quarters. The watertight bulkheads on the right prevent seawater from spreading from a damaged compartment into adjacent compartments."
+    zh: "左图展示筒形舱沿居住区外侧的布置，右图展示舱内的水密隔舱壁。隔舱壁的作用是防止海水从破损的舱段流入相邻舱段。"
+  projects:future-ocean-habitat:block9553329e3de346f6904ec7d0b15c0aae:body:
+    en: "We incorporated redundancy into the design to protect the crew. The base uses a large submerged structure suspended below the surface to maintain stability in extreme waves and storms. Multiple seals and compartmentalisation limit flooding to the affected areas in the event of damage. Most systems consist of removable, replaceable modules. For example, crew modules can be hoisted to the surface via the platform for repairs or routine maintenance. We also provided a kitchen, a recreation room, a medical room and warm lighting to support the physical and mental well-being of the crew."
+    zh: "在设计中，我们充分考虑了安全冗余。基地采用大体积水下悬浮结构，以保持极端海浪和风暴条件下的稳定性。水下部分采用多层密封与分区隔断设计，将破损进水的影响限制在局部区域。绝大多数系统均采用可拆卸、更换的模块化结构。例如，乘员舱室受损或需要检修时，可通过海面平台将其吊升至水面进行维修。为保障乘员的身心健康，我们还设置了厨房、娱乐室和医务室等区域，并采用暖色调照明。"
+  projects:future-ocean-habitat:foh-life-support:title:
+    en: "Life support: fresh water, oxygen and seven days of emergency reserves"
+    zh: "生命支持 · 淡水、氧气与七天应急储备"
+  projects:future-ocean-habitat:foh-water-air:body:
+    en: "The eight crew members require approximately **160 litres** of water per day for drinking, food preparation and cleaning. Including agriculture, oxygen production by electrolysis and heating, the total daily demand is approximately **1,004 litres**. The direct ocean carbon capture system produces substantial quantities of fresh water. I allocated part of this water directly to daily crew use to reduce electrical demand and maintenance requirements. I sized the desalination system to meet the full water demand of the base. A 20% margin gives a design output of approximately **1,205 litres per day**. At full output, the desalination system can supply approximately 201 litres per day to the reserve tank after meeting daily demand."
+    zh: "8 名乘员每天的饮用、备餐和清洁用水约为 **160 升**。加上农业、电解制氧和供暖系统用水，基地每日总需求约为 **1,004 升**。海洋直接碳捕集系统在运行过程中会产生大量淡水。为降低供电负荷和维护难度，我将其中部分淡水直接用于满足乘员的日常用水需求。我按全站用水需求核算海水淡化能力，预留 20% 的余量后，设计产水量约为 **1,205 升/天**，满负荷运行时每天可向备用水箱补充约 201 升。"
+  projects:future-ocean-habitat:foh-water-reserve:body:
+    en: "Personal washing and cleaning generate approximately 148 litres of greywater per day. At a recovery rate of 90%, treatment provides about 133 litres for greenhouse irrigation and cleaning. Drinking water and reclaimed water are stored separately. In case of water production failure, we provided an emergency distillation unit and sized the reserve tank for seven days of essential drinking water."
+    zh: "船员洗漱和清洁每天约产生 148 升灰水。按 90% 的回收率计算，处理后约有 133 升水可用于温室灌溉和清洗。饮用水与回用水分开储存。为应对制水装置故障，我们还配备了应急蒸馏装置，并按七天的基本饮用水需求设置备用水箱。"
+  projects:future-ocean-habitat:foh-seawater-ro:alt:
+    en: "Colour-coded arrows show the seawater inlet, fresh water outlet and brine discharge in the reverse osmosis unit."
+    zh: "反渗透装置用不同颜色的箭头标出海水入口、淡水出口与浓盐水排放口。"
+  projects:future-ocean-habitat:foh-seawater-ro:caption:
+    en: "The red arrow marks the seawater inlet. Under pressure, fresh water passes through the reverse osmosis membrane and leaves along the yellow arrow, while brine follows the blue arrow."
+    zh: "图中红色箭头表示海水入口。海水经加压后，透过反渗透膜的淡水沿黄色箭头流出，浓盐水沿蓝色箭头排出。"
+  projects:future-ocean-habitat:foh-oxygen:alt:
+    en: "CAD drawing of the electrolyser showing the fresh water inlet and separate oxygen and hydrogen outlets."
+    zh: "电解制氧装置 CAD 图标出了淡水入口与独立的氧气、氢气出口。"
+  projects:future-ocean-habitat:foh-oxygen:caption:
+    en: "The upper pipe supplies purified fresh water to the electrolyser. Oxygen leaves through the outlet on the left, while hydrogen leaves separately on the right."
+    zh: "图中上方的管道将净化后的淡水送入电解槽。电解产生的氧气由左侧引出，氢气从右侧单独排出。"
+  projects:future-ocean-habitat:foh-air-control:body:
+    en: "**Cabin air quality and humidity.** The electrolyser produces oxygen from purified water. Surplus oxygen is stored in cylinders sized for at least seven days of emergency demand. Oxygen concentrations in all compartments are maintained between 20% and 20.5%. An absorption unit removes the carbon dioxide exhaled by the crew, while ventilation limits local accumulation. We direct the recovered carbon dioxide to the greenhouse for vegetable cultivation. The dehumidification system targets a dew point below 12 °C to prevent condensation on cold surfaces."
+    zh: "**舱内空气与湿度。** 电解装置利用净化水制氧，日常制取的多余氧气储存于气瓶中，储量按至少七天的应急需求配置。基地各舱室的氧气浓度维持在 20% 至 20.5% 之间。吸收装置去除乘员呼出的二氧化碳，通风系统减少二氧化碳在舱内的局部积聚。我们将收集的二氧化碳输送至温室，供蔬菜种植使用。除湿系统以露点低于 12 °C 为目标，防止冷表面结露。"
+  projects:future-ocean-habitat:foh-technical-highlights:title:
+    en: "Power generation from three complementary sources"
+    zh: "多源发电"
+  projects:future-ocean-habitat:foh-energy-design:body:
+    en: "I calculated a steady-state load of **1.5 MW** for the base. To maintain system stability, the distribution system must also accommodate a peak load of approximately **3 MW**. The offshore base has no shore power connection. Photovoltaic generation ceases after sunset, calm seas reduce wave energy availability, and severe storms may force wave energy converters to shut down. I therefore selected three sources with complementary output profiles across different sea states and times of day: solar photovoltaics, wave energy and ocean thermal energy conversion (OTEC)."
+    zh: "经计算，基地在稳态调度中的负荷为 **1.5 MW**。为保障电力系统的稳定性，配电系统还需承受约 **3 MW** 的峰值负荷。远海基地没有岸电，日落后光伏发电停止，海面平静时波浪能减少，强风暴则可能迫使波浪能装置停机。因此，我选择了光伏发电、波浪能发电及海洋温差发电三种出力规律不同的电源，使其在不同海况和时段相互补充。"
+  projects:future-ocean-habitat:foh-source-mix:body:
+    en: "**Solar photovoltaics and wave energy** reduce the load on the OTEC plant. Calculations indicate that the photovoltaic panels would cover nearly half the surface platform. The deck array is designed to generate 7.2 MWh per day, equivalent to an average power of 0.30 MW over a full day. The 16 point-absorber wave energy converters are arranged in four groups around the base. Together, they target an average output of approximately 1 MW to the grid and can supply power at night when waves are present. We designed a lithium-ion battery bank and a supercapacitor system to accommodate emergency peaks in demand and the complete loss of generation. The battery bank is sized to supply critical life support systems for seven days if all generating units shut down."
+    zh: "**光伏与波浪能**共同分担温差发电机组的负荷。光伏板布置在基地的海面平台上，经计算，其占地面积接近平台表面积的一半。甲板光伏阵列按日发电量 7.2 MWh 设计，折合全天平均功率 0.30 MW。16 台点吸收式波浪能发电装置分为 4 组，环绕基地布置，目标平均并网功率约为 1 MW，夜间有浪时仍可供电。为应对紧急用电高峰和全部发电装置停机的情况，我们设计了锂电池组和超级电容。电池组的容量按全部发电装置停机时为基地关键生命支持系统连续供电七天的需求配置。"
+  projects:future-ocean-habitat:foh-equipment:alt:
+    en: "Section through the surface platform showing rows of batteries beneath the photovoltaic modules."
+    zh: "海面平台剖面，光伏组件下方可见成排的电池。"
+  projects:future-ocean-habitat:foh-equipment:caption:
+    en: "The red circle labelled 1 marks the lithium-ion battery bank beneath the deck. The photovoltaic panels occupy the space above the deck."
+    zh: "红圈 1 标出了甲板下方的锂电池组，甲板上方的空间则用于铺设光伏板。"
+  projects:future-ocean-habitat:foh-deck:alt:
+    en: "Plan view of the energy deck showing the photovoltaic array, OTEC plant and wave energy converters outside the platform."
+    zh: "能源甲板俯视图，标出了光伏阵列、温差发电装置及平台外的波浪能装置。"
+  projects:future-ocean-habitat:foh-deck:caption:
+    en: "The plan view shows the radial arrangement of photovoltaic panels (3) on the deck and wave energy converters (4) around the platform. The deck also accommodates the OTEC unit (2), fuel cells (5) and hydrogen storage (6)."
+    zh: "从平台上方向下看，光伏板（3）沿甲板呈放射状排列，波浪能装置（4）分布在平台外围。甲板上还布置了温差发电机组（2）、燃料电池（5）和储氢装置（6）。"
+  projects:future-ocean-habitat:foh-sizing:body:
+    en: "**Ocean thermal energy conversion** provides the main source of electricity for the base and maintains a stable supply under cloudy skies and in calm seas. Warm surface seawater vaporises a working fluid. The vapour drives a turbine before cold deep seawater condenses it. Pumping both seawater streams requires substantial power, leaving only 1.29 MW of net output from an initial gross output of 2.00 MW."
+    zh: "**海洋温差发电**（OTEC）为阴天、弱浪等工况提供稳定电源，是基地的主要发电系统。表层温海水使工质蒸发，蒸气驱动透平后再由深层冷海水冷凝。输送两股海水需要大量泵功，初算的 2.00 MW 毛发电功率只能向基地净供电 1.29 MW。"
+  projects:future-ocean-habitat:foh-otec-iteration:body:
+    en: "I adjusted the pipe diameters and design flow rates iteratively and recalculated the pumping power required for heat exchange. After **11 iterations**, the required gross output converged to **2.298 MW**. Subtracting 0.729 MW for pumping and 0.069 MW for auxiliary equipment yielded a net output of **1.500 MW**."
+    zh: "在设计过程中，我逐次调整管径和设计流量，并重新计算换热所需的泵功率。经过 **11 次迭代**，机组所需毛发电功率收敛至 **2.298 MW**。扣除 0.729 MW 泵耗和 0.069 MW 辅机功耗，净输出达到 **1.500 MW**。"
+  projects:future-ocean-habitat:foh-balance:alt:
+    en: "Gross power in blue and net power in orange converge to 2.298 MW and 1.500 MW, respectively, after 11 iterations."
+    zh: "蓝色毛发电功率曲线与橙色净功率曲线经 11 次迭代分别趋近 2.298 MW 和 1.500 MW。"
+  projects:future-ocean-habitat:foh-balance:caption:
+    en: "The blue curve represents gross power and the orange curve represents net power. The difference of approximately 0.8 MW at convergence accounts for the power consumed by the pumps and auxiliary equipment."
+    zh: "蓝线为毛发电功率，橙线为净功率。两条曲线趋于平稳后相差约 0.8 MW，这部分电力用于驱动水泵和辅机。"
+  projects:future-ocean-habitat:fohimgotec01:alt:
+    en: "Logarithmic plot of the absolute error in net power against iteration number."
+    zh: "净功率绝对误差随迭代次数变化的对数坐标图。"
+  projects:future-ocean-habitat:fohimgotec01:caption:
+    en: "The vertical axis shows the absolute difference between net output and the 1.5 MW target. After 11 iterations, the error fell from approximately 207,000 W to 1.44 W."
+    zh: "纵轴表示净功率与 1.5 MW 目标值之差的绝对值。经过 11 次迭代，误差由约 207,000 W 降至 1.44 W。"
+  projects:future-ocean-habitat:foh-dispatch-model:body:
+    en: "To assess whether generation could meet demand under different environmental conditions, I held the load at 1.5 MW in MATLAB and simulated **six operating conditions for 24 hours each**. Daytime dispatch prioritised photovoltaic and wave power, with the model allowing the OTEC unit to reduce its output to 0.60 MW. After sunset, wave power and OTEC supplied the load together. During extreme storms, photovoltaic and wave generation ceased, leaving the OTEC unit to supply the entire 1.5 MW load."
+    zh: "为验证发电系统在不同环境下能否满足供电需求，我在 MATLAB 中将负荷固定为 1.5 MW，对**六种工况分别进行了 24 小时的发电模拟**。日间优先利用光伏和波浪能，温差机组在模型中最低可调至 0.60 MW。日落后由波浪能与温差机组配合供电。极端风暴下，光伏与波浪能均退出，温差机组独立承担 1.5 MW 负荷。"
+  projects:future-ocean-habitat:foh-dispatch:alt:
+    en: "Six time series with a common power target, showing OTEC in blue, wave power in orange and photovoltaic power in yellow."
+    zh: "六组时序曲线以同一目标功率为基准，蓝色为温差发电，橙色为波浪能，黄色为光伏。"
+  projects:future-ocean-habitat:foh-dispatch:caption:
+    en: "The blue, orange and yellow curves represent OTEC, wave and photovoltaic power, respectively. In the lower-left panel, the orange and yellow curves fall as the storm approaches. The blue curve rises as the OTEC unit compensates for the decline in wave and photovoltaic generation."
+    zh: "蓝、橙、黄三条曲线分别表示温差、波浪能和光伏发电功率。左下图中，随着风暴临近，橙线与黄线逐渐下降，蓝线随之上升，说明温差机组补足了另外两种电源减少的供电量。"
+  projects:future-ocean-habitat:foh-power-network:title:
+    en: "Microgrid: maintaining power to critical loads"
+    zh: "微电网 · 关键负载的连续供电"
+  projects:future-ocean-habitat:foh-electrical-path:body:
+    en: "Reliable power distribution is essential to the operation of the base. A single feeder fault and a base-wide power shortage require different responses. To provide redundancy against local faults, I designed a **6.6 kV dual-bus system** with a bus-tie switch. Independent feeders supply the **690 V** distribution boards through step-down transformers. Once the faulty section is isolated, critical equipment can draw power from the other bus."
+    zh: "配电系统是保障基地正常运行的核心系统之一。单条馈线故障与全站电力短缺需要不同的处置方式。针对局部故障，我设计了带母联开关的 **6.6 kV 双母线**，通过独立馈线降压后向 **690 V** 配电板供电，以增强配电系统的安全冗余。隔离故障区段后，关键设备可由另一段母线供电。"
+  projects:future-ocean-habitat:block0c02959259814397844dff2c7ed2efd0:body:
+    en: "The diagram below shows the power distribution logic and the flow of energy between system levels. It distinguishes critical life support systems from lower-priority systems and identifies the backup power paths."
+    zh: "下图展示了供电逻辑及各级系统之间的能量流向，区分了关键生命支持系统与次要系统，并标出了备用电源的供电路径。"
+  projects:future-ocean-habitat:foh-electric:alt:
+    en: "Power flow diagram with three generation paths at the top, battery charging and discharging on the right and six load branches at the bottom."
+    zh: "电力功能流图上方为三种发电路径，右侧为电池充放电支路，下方为六路用电负载。"
+  projects:future-ocean-habitat:foh-electric:caption:
+    en: "The blue arrows show how all three sources feed the same dual-bus system. The three circuit breakers in the dashed red box at the lower right allow the mining, computing and carbon capture loads to be disconnected individually during a power shortage."
+    zh: "沿蓝色箭头可以看到，三种电源接入同一套双母线。右下方红色虚线框中的三个断路器分别控制采矿、计算和碳捕集设备，便于在供电不足时单独切断其中一路。"
+  projects:future-ocean-habitat:foh-power-buffer:body:
+    en: "**Power regulation over seconds to hours.** Instantaneous power demand can reach two to three times the rated power of a subsystem. I therefore connected supercapacitors in parallel with the UDC and carbon capture loads to buffer abrupt changes in demand. Lithium iron phosphate batteries maintain supply and smooth power fluctuations during source transfers following a supply fault or when high-power equipment is reconnected. The baseline configuration comprises 20 modules of 500 kWh each, with a **total rated capacity of 10 MWh**."
+    zh: "**秒级至小时级的功率调节。** 各系统的瞬时功耗可能达到额定功率的两至三倍。因此，我为水下数据中心和碳捕集装置配置了旁路超级电容，以缓冲负荷突变。当系统因供电异常需要切换电源，或大功率设备恢复供电时，由磷酸铁锂电池接续供电并平抑功率波动。基准配置为 20 个 500 kWh 模块，合计**额定容量 10 MWh**。"
+  projects:future-ocean-habitat:foh-power-reserve:body:
+    en: "**Seven days of backup power for critical loads.** The size and cost of lithium iron phosphate batteries led us to supplement them with a second energy reserve. We use surplus electricity to produce hydrogen by electrolysis and store it for later use. The fuel cell backup calculation covers oxygen production (6 kW), desalination (7.5 kW), and communications and monitoring (30 kW). With a 30% power margin, the three loads require **56.6 kW**, equivalent to approximately **9.50 MWh** over seven days. Allowing for conversion losses and a 10% fuel margin gives a hydrogen storage requirement of approximately **600 kg**."
+    zh: "**关键负载的七天备用电力。** 考虑到磷酸铁锂电池的体积和成本，除电池储能外，我们还利用富余电力电解制氢并储存，作为另一种备用能源。氢燃料电池的备用供电需求按制氧（6 kW）、海水淡化（7.5 kW）及通信监测（30 kW）三类负载计算。计入 30% 功率余量后，三类负载共需 **56.6 kW**，七天约需 **9.50 MWh** 电能。考虑转换损耗并增加 10% 燃料余量，所需储氢量约为 **600 kg**。"
+  projects:future-ocean-habitat:foh-microgrid-design:body:
+    en: "**During a sustained power shortage**, the system sheds loads in stages according to the severity of the risk. On receiving a storm warning, the system increases battery reserves and defers non-urgent tasks. As the deficit grows, it disconnects mining loads first, limits UDC computing capacity next and then reduces carbon capture operations to the minimum safe standby level. At the highest risk level, only life support, safety, communications and control systems retain power. Once voltage, frequency and stored energy reserves recover, the system restores loads progressively in reverse order."
+    zh: "**持续缺电时**，系统按危险等级分级切除负载。风暴预警阶段优先增加电池储能，并推迟非紧急任务。供电缺口持续扩大时，先切除采矿负载，再限制 UDC 算力，随后将碳捕集装置降至最低安全待机状态。当系统进入最高危险等级后，仅保留生命支持、安全、通信与控制系统的供电。电压、频率和储能余量恢复后，再按相反顺序逐步恢复各负载的供电。"
+  projects:future-ocean-habitat:block630bd3d8f85e4b73985578b5090cdf12:body:
+    en: "The single-line diagram below shows the generating units, the dual-bus distribution network and the energy storage equipment. It identifies the parallel supercapacitors that buffer peak loads and the switching devices that disconnect critical and non-critical systems."
+    zh: "下图展示了发电系统、双母线配电网及储能装置的总体架构，并标出了用于应对峰值负荷的旁路超级电容，以及关键系统和非关键系统的供电切断装置。"
+  projects:future-ocean-habitat:foh-grid:alt:
+    en: "Single-line diagram of the 6.6 kV dual-bus system, with generators on the left, batteries and fuel cells on the right and critical loads below."
+    zh: "6.6 kV 双母线单线图，左侧为发电装置，右侧为电池与燃料电池，下方为关键负载。"
+  projects:future-ocean-habitat:foh-grid:caption:
+    en: "For the life support system at the lower left, two transformers connect to the red and blue buses, respectively. If one feeder fails, the other can supply the load once the faulty feeder is isolated."
+    zh: "以左下方的生命支持系统为例，两台变压器分别接入红、蓝两段母线。一路出现故障时，隔离故障线路后即可改由另一路供电。"
+  projects:future-ocean-habitat:foh-systems:title:
+    en: "Two-layer control of the underwater habitat"
+    zh: "水下基地的双层控制系统"
+  projects:future-ocean-habitat:foh-safety-boundary:body:
+    en: "Life support, power supply and cooling depend on one another. Each system must regulate its equipment in real time, while power shortages and local faults require a coordinated response across the base. I therefore designed a two-layer architecture with **a lower layer for autonomous control within each zone** and **an upper layer for centralised supervision and control**. Both layers operate within the base, allowing it to function autonomously if external communications fail."
+    zh: "基地的生命支持、供电与冷却系统相互依赖。各系统需要实时调节设备，基地也需要在电力不足或发生故障时协调各系统的运行。因此，我设计了由**下层分区自主控制系统**与**上层集中监控系统**组成的双层控制架构。两层均设在基地内部，对外通信中断时，基地仍可自主运行。"
+  projects:future-ocean-habitat:foh-local-cabinet:body:
+    en: "**Lower layer: autonomous control within each zone (dashed yellow box at the top of the diagram below).** I specified a separate control cabinet for each subsystem. In the seawater cooling loop of the UDC, for example, a programmable logic controller (PLC) compares the measured flow rate with the setpoint. It adjusts pump speed and valve opening accordingly, then uses flow feedback to refine both settings. The local cabinet maintains closed-loop control even if communication with the upper layer fails."
+    zh: "**下层：分区自主控制（下图顶部黄色虚线框）。** 我为各子系统配置了独立控制柜。以水下数据中心的海水冷却回路为例，柜内的可编程逻辑控制器（PLC）根据实测流量与设定值的偏差调节水泵转速和阀门开度，再根据流量反馈修正调节量。即使与上层的通信中断，分区控制柜仍能独立完成闭环调节。"
+  projects:future-ocean-habitat:foh-main-cabinet:body:
+    en: "**Upper layer: centralised supervision and control (dashed blue box below).** The main control cabinet is in the control centre within the underwater habitation module. It collects operating logs and alarms from each zone over a wired network and can independently read sensors to cross-check the data. During a power shortage, it prioritises life support, control and communications while restricting non-essential consumption. Each zone continues to regulate its own equipment within its allocated power limit."
+    zh: "**上层：基地集中监控（下图蓝色虚线框）。** 主控制柜位于水下居住舱的控制中心，通过有线网络汇总各分区的运行记录与告警，并可独立读取传感器数据进行核对。供电不足时，主控制柜优先保障生命支持、控制与通信系统的供电，限制非必要用电。各分区在分配的功率范围内自行调节设备。"
+  projects:future-ocean-habitat:foh-system:alt:
+    en: "Functional flow diagram linking local control, supervisory control, communications, sensors and the underwater vehicle docking interface."
+    zh: "功能流图连接就地控制、上层监控、通信、传感器及水下航行器对接接口。"
+  projects:future-ocean-habitat:foh-system:caption:
+    en: "Black arrows indicate the direction of data flow. The lower layer reports equipment status. The upper layer classifies alarms, selects the operating mode and issues control requirements. The lower layer acts on these requirements and reports the outcome. The ‘Shore Control Centre’ on the left exchanges information with the base through the communications subsystem in the dashed green box. Real-time control of underwater equipment takes place within the base."
+    zh: "黑色箭头表示数据传递方向。下层上报设备状态，上层判定告警等级、选择运行模式并下发控制要求，下层执行后反馈结果。图中左侧的“Shore Control Centre”通过绿色虚线框内的通信系统与基地交换信息，水下设备的实时控制由基地内部完成。"
+  projects:future-ocean-habitat:foh-local-ai:body:
+    en: "**Fault isolation and backup protection.** Once water ingress in an electrical compartment is confirmed, the local cabinet immediately cuts power to the affected equipment and isolates the area. This protective action requires no prior instruction from the main cabinet. The main cabinet coordinates the remaining zones to maintain essential power and prevent the fault from spreading. If a local controller fails but communications and control power remain available, the main cabinet can issue protective commands in a predefined sequence. If communications also fail, hardwired safety interlocks connecting sensors directly to actuators can still provide local protection."
+    zh: "**故障隔离与后备保护。** 确认电气舱进水后，分区控制柜立即切断受影响设备的电源并隔离故障区域，无需等待主控制柜下达指令。主控制柜协调其他分区维持必要供电，防止故障扩大。若分区控制器失效，但通信和控制电源仍可用，主控制柜可按预设顺序发出保护指令。若通信同时中断，直接连接传感器和执行设备的安全联锁电路仍可在本地执行保护。"
+  projects:future-ocean-habitat:foh-modes:body:
+    en: "**Alarm severity and operating mode transitions.** From left to right, the diagram below shows normal operation without an alarm, an advisory, a warning and an emergency. Yellow denotes local protective actions and blue denotes coordination by the control centre. Operators can activate the artificial intelligence (AI) system in the upper layer to predict battery health and obtain recommendations on generation settings and maintenance. In an emergency, it advises operators on how to maintain life support."
+    zh: "**告警分级与运行模式切换。** 下图从左至右依次为无告警、提示、警告和紧急告警。黄色区域表示各分区的保护动作，蓝色区域表示基地控制中心的协调措施。图中上层还配置了由值班人员按需启用的人工智能（AI）系统，用于预测电池健康状况、提出发电参数调整和检修建议，并在紧急情况下为值班人员提供维持生命支持的操作建议。"
+  projects:future-ocean-habitat:foh-state:alt:
+    en: "Diagram showing local and supervisory actions in four columns: no alarm, L1, L2 and L3."
+    zh: "状态图按无告警和 L1、L2、L3 三级告警分列，分别标出就地与上层控制动作。"
+  projects:future-ocean-habitat:foh-state:caption:
+    en: "An advisory (L1) increases monitoring and reporting frequency for the affected parameters while the system remains in normal mode (M1). A warning (L2) triggers degraded operation (M2) and restricts non-essential loads. The upper arrow shows that an emergency (L3), such as water ingress into an electrical compartment, can trigger a direct transition from M1 to emergency mode (M3). The red arrow at the bottom indicates that leaving M3 requires joint confirmation by at least two authorised personnel."
+    zh: "提示（L1）出现时，系统保持正常模式（M1），提高相关参数的监测和上报频率。警告（L2）触发降级模式（M2），限制非必要负载。顶部箭头表示，电气舱进水等紧急情况（L3）可使系统从 M1 直接进入应急模式（M3）。底部红色箭头表示，退出 M3 必须由至少两名授权人员共同确认。"
+  projects:future-ocean-habitat:foh-acoustic-links:title:
+    en: "Underwater communications, surface relays and vehicle docking"
+    zh: "水下通信、海面中继与航行器对接"
+  projects:future-ocean-habitat:foh-traffic:body:
+    en: "Control cabinets within the base exchange data over a wired network. Seabed mining robots and underwater vehicles, by contrast, must maintain communications while moving. Because radio signals attenuate rapidly in seawater, I selected acoustic links for long-range transmission of operating data and control commands. As vehicles approach the base, higher-rate optical links provide docking guidance and data transfer."
+    zh: "基地内部的控制柜通过有线网络交换数据，海底采矿机器人和水下航行器则需要在移动过程中保持通信。由于无线电信号在海水中衰减较快，我采用水声通信远距离传输运行参数和控制指令，并在航行器接近基地后使用速率更高的光通信进行对接引导和数据传输。"
+  projects:future-ocean-habitat:foh-link-budget:body:
+    en: "**Range and data rate of the acoustic link.** A seabed mining robot requires approximately 8 kbit/s to report operating parameters. Transmitting one 15 kB thumbnail per minute requires a further 2 kbit/s on average. The calculated net data rate of a direct 4 km acoustic link was only **7.84 kbit/s**, below the required 10 kbit/s. I divided the path into eight hops of 500 m each. Allowing for separate reception and transmission intervals at each relay, I estimated an end-to-end net data rate of **10.6 kbit/s**."
+    zh: "**水声通信的传输距离与速率。** 海底采矿机器人上报运行参数约需 8 kbit/s，每分钟传送一张 15 kB 的缩略图平均还需 2 kbit/s。经计算，4 km 水声直连的净传输速率仅为 **7.84 kbit/s**，低于所需的 10 kbit/s。我将传输路径分为 8 段，每段 500 m。考虑到中继器需分时接收和发送数据，估算的端到端净速率为 **10.6 kbit/s**。"
+  projects:future-ocean-habitat:foh-relay:alt:
+    en: "The relay receives the acoustic signal through a transducer, equalises and decodes it, then queues the data packets for retransmission."
+    zh: "水声中继信号从换能器进入，经过均衡、解码和分组排队，再重新发送。"
+  projects:future-ocean-habitat:foh-relay:caption:
+    en: "The yellow boxes show signal processing within the acoustic relay. The receiver converts acoustic signals into electrical signals, reduces noise, decodes and checks the data, then forwards packets in order of priority. The grey box shows how the relay monitors its own power supply and temperature."
+    zh: "图中黄色方框为水声中继器的信号处理流程。接收端将声信号转换为电信号，经降噪、解码和校验后，按优先级转发数据。灰色方框表示中继器自身的供电和温度监测。"
+  projects:future-ocean-habitat:foh-shore:body:
+    en: "**Surface platform and external communications.** The surface buoy receives equipment status reports, alarms and mission summaries from the underwater base via an acoustic link. It communicates with external parties by satellite. When bandwidth is limited, the system suspends survey file transfers and prioritises alarms, commands and command execution reports. If the link is close to failure, it transmits only alarms and the equipment status information needed for emergency contact."
+    zh: "**海面平台与对外通信。** 海面通信浮标通过水声通信接收水下基地的设备状态、告警和任务摘要，再通过卫星与外界联络。带宽不足时，通信系统暂停传输勘测文件，优先传送告警、指令和执行回执。通信接近中断时，仅传送告警和维持应急联络所需的设备状态信息。"
+  projects:future-ocean-habitat:foh-gateway:alt:
+    en: "CAD detail of the antenna on the surface platform and the relay buoy alongside it."
+    zh: "海面平台天线与平台旁中继浮标的 CAD 局部图。"
+  projects:future-ocean-habitat:foh-gateway:caption:
+    en: "The antenna on the surface platform (1) and the relay buoy (2) provide external connectivity. The buoy links the underwater communications network to the surface wireless network."
+    zh: "图中 1 为海面平台的通信天线，2 为中继浮标。浮标连接水下通信网络与海面无线网络，为基地提供对外联络通道。"
+  projects:future-ocean-habitat:foh-subsea:alt:
+    en: "Vertical CAD view of the underwater relay path beneath the platform."
+    zh: "纵向 CAD 视图标出了平台下方的水下中继路径。"
+  projects:future-ocean-habitat:foh-subsea:caption:
+    en: "The red outline labelled 3 marks the locations of the underwater relays. Successive relays receive and retransmit acoustic signals to extend the range between the underwater base and the surface buoy."
+    zh: "红圈 3 标出水下中继器的布置位置。中继器逐段接收和转发声信号，延长水下基地与海面浮标之间的通信距离。"
+  projects:future-ocean-habitat:foh-vehicle-service:body:
+    en: "**Return and servicing of underwater vehicles.** I designed a dedicated underwater docking chamber (moon pool) with at least five berths. It provides charging, data transfer and servicing for autonomous underwater vehicles (AUVs) used for inspection and remotely operated vehicles (ROVs) used for repairs."
+    zh: "**水下航行器的返航与维护。** 我在基地设计了专供航行器进出的水下对接舱（月池），设有至少 5 个泊位，可为执行巡检的自主式水下航行器（AUV）和执行维修的遥控水下机器人（ROV）提供充电、数据传输及检修服务。"
+  projects:future-ocean-habitat:foh-dock:alt:
+    en: "Seven stages of docking and departure: acoustic approach, optical alignment, mechanical capture, isolation and drainage, servicing, pressure equalisation and departure."
+    zh: "从水声接近、光学对准到机械捕获、隔离排水、维护、均压和离开的七个阶段。"
+  projects:future-ocean-habitat:foh-dock:caption:
+    en: "The upper row shows the docking sequence from left to right. Within 50 m of the entrance, a vehicle switches to an optical link for precise alignment if the optical path is clear. The outer hatch can open only when the vehicle is less than 3 m away, its identity has been verified and all opening conditions are met. The lower row shows servicing, reflooding for pressure equalisation and departure from right to left."
+    zh: "上排从左向右展示返航对接。航行器在距入口 50 m 以内且光路无遮挡时切换至光通信，完成精确对准。距离小于 3 m、身份核验通过且满足开舱条件后，才允许打开外舱门。下排从右向左依次为维护、注水均压和离舱。"
+  projects:future-ocean-habitat:foh-innerbay:alt:
+    en: "Optical docking interface and cross-section of the moon pool showing the robotic arm, buffer chamber and maintenance workshop."
+    zh: "月池光学对接接口与剖面图，标出了机械臂、缓冲舱和维修间。"
+  projects:future-ocean-habitat:foh-innerbay:caption:
+    en: "The left panel shows the optical communications interface outside the chamber. On the right, the vehicle enters the buffer chamber, where a robotic arm captures and secures it. Once the outer hatch closes and the buffer chamber drains, the vehicle moves into the workshop along the blue arrow."
+    zh: "左图为安装在舱外的光通信接口。右图中，航行器先进入缓冲舱，由机械臂捕获并锁定。待外舱门关闭、缓冲舱排水后，航行器沿蓝色箭头所示方向进入维修间。"
+  projects:future-ocean-habitat:foh-udc-capacity:title:
+    en: "Computing workloads and cooling design for the underwater data centre"
+    zh: "水下数据中心的计算任务与冷却设计"
+  projects:future-ocean-habitat:foh-udc-purpose:body:
+    en: "I chose to analyse monitoring data on site to detect equipment anomalies promptly and reduce dependence on external communications. The UDC comprises **20 compute servers**, each with eight H200 graphics processing units (GPUs). Four servers detect equipment anomalies, eight monitor structural safety, analyse energy consumption and forecast environmental changes, and the remaining eight provide AI services to the crew."
+    zh: "为及时识别设备异常，我将监测数据的分析工作安排在基地内部，减少对外部通信的依赖。水下数据中心共配置 **20 台计算服务器**，每台配备 8 块 H200 图形处理器（GPU）。其中 4 台用于识别设备异常，8 台用于监测结构安全、分析能源消耗和预测环境变化，另 8 台为舱内人员提供人工智能服务。"
+  projects:future-ocean-habitat:foh-udc-design:body:
+    en: "**Design basis for cooling.** At 700 W per GPU, the 160 GPUs require 112 kW. Other server components account for an estimated 40 kW, and storage and networking equipment require a further 40 kW, bringing the total to 192 kW. To allow for expansion, I set the continuous power limit for the computing equipment at **250 kW**. As almost all electrical input becomes heat, the cooling system must also remove 250 kW continuously."
+    zh: "**冷却系统的设计依据。** 按每块 GPU 700 W 计算，160 块 GPU 共需 112 kW。服务器其余部件预计消耗 40 kW，存储和网络设备另需 40 kW，合计为 192 kW。考虑到后续扩容，我将计算设备的持续运行功率上限定为 **250 kW**。由于电能几乎全部转化为热量，冷却系统也需持续带走 250 kW 的热量。"
+  projects:future-ocean-habitat:foh-udc-flow:alt:
+    en: "UDC functional flow diagram showing workload scheduling at the bottom, fault monitoring above it, and the cooling, heating and water supply paths at the top."
+    zh: "UDC 功能流图底部是计算任务调度，其上为故障监测，上方为冷却、供暖与用水路径。"
+  projects:future-ocean-habitat:foh-udc-flow:caption:
+    en: "The dashed green box at the bottom shows how computing tasks are allocated and executed. The blue arrows above trace two paths for server heat: recovery for space heating and rejection to seawater. In the central dashed blue box, the controller uses sensor data to detect cooling faults and then activates standby equipment or limits the electrical power drawn by the servers."
+    zh: "图中下方的绿色虚线框展示计算任务的分配与执行过程。上方的蓝色箭头标出了服务器余热用于供暖和排入海水的两条路径。中间蓝色虚线框内，控制器根据传感器数据判断冷却系统是否发生故障，进而切换备用设备或限制计算功率。"
+  projects:future-ocean-habitat:foh-server-cad:body:
+    en: "**Power regulation following pump failure.** The standby pump starts automatically if the main pump fails. If the coolant mass flow rate returns to the design value of 11.96 kg/s, the servers can continue operating at full load. If the flow rate recovers to only about 9.6 kg/s, the controller caps the total power drawn by the servers at **200 kW** to keep heat generation within the available cooling capacity."
+    zh: "**水泵故障时的功率调节。** 主泵故障后，备用泵自动启动。若冷却水流量恢复至设计值 11.96 kg/s，服务器可继续满负荷运行；若仅能恢复至约 9.6 kg/s，控制器则将设备功率限制在 **200 kW** 以内，避免发热量超出冷却系统的散热能力。"
+  projects:future-ocean-habitat:foh-servers:alt:
+    en: "Plan view of the server compartment showing two server groups, hot and cold water pipes, heat exchangers and a standby seawater line."
+    zh: "服务器舱俯视图中可见两组服务器、冷热水管、换热器和备用海水管线。"
+  projects:future-ocean-habitat:foh-servers:caption:
+    en: "The drawing illustrates the pipework for four servers arranged in two groups. The groups connect in parallel to the supply and return pipes, allowing one group to receive coolant while the other undergoes maintenance. The duty and standby pipes for seawater loop C run side by side beneath the compartment wall."
+    zh: "上图以四台服务器为例。两组服务器并联接入供水管和回水管，检修其中一组时，另一组仍可获得冷却水。舱壁下方并列布置了海水冷却回路 C 的工作管道和备用管道。"
+  projects:future-ocean-habitat:foh-fault-outcome:body:
+    en: "**Cooling during short periods of high demand.** If the total power drawn by the servers rises from 250 kW to 750 kW for 10 minutes, the cooling system must absorb an additional 300 MJ of heat. For an allowable water temperature rise of 5 °C, the buffer tank requires an effective volume of approximately **14.4 m³**. If the high load persists beyond 10 minutes, the system limits power to the computing equipment."
+    zh: "**短时高负荷下的散热。** 若设备功率由 250 kW 升至 750 kW 并持续 10 分钟，冷却系统需额外吸收 300 MJ 热量。按水温允许升高 5 °C 计算，缓冲水箱所需的有效容积约为 **14.4 m³**。若高负荷持续时间超过 10 分钟，系统将限制计算设备的功率。"
+  projects:future-ocean-habitat:foh-udc-recovery:title:
+    en: "Server heat recovery, space heating and emergency thermal storage"
+    zh: "服务器余热回收、舱室供暖与应急储热"
+  projects:future-ocean-habitat:foh-heat-demand:body:
+    en: "At a depth of 150 m, the seawater temperature is approximately 10 °C. Maintaining a cabin temperature of 21 °C requires about 11 kW of heat, while domestic hot water requires a further 1 kW on average. The combined demand of **12 kW** represents only 4.8% of the design cooling capacity of the UDC. I therefore prioritised space heating and domestic hot water when allocating recovered server heat. Surplus heat replenishes the emergency thermal store before any remaining heat is rejected to seawater."
+    zh: "水深 150 m 处的海水温度约为 10 °C。将舱温维持在 21 °C 约需 11 kW 热功率，生活热水平均还需 1 kW。基地日常所需的 **12 kW** 热功率仅占数据中心设计散热功率的 4.8%。因此，我优先利用服务器余热供暖和加热生活用水，将多余的热量用于补充应急储热，再通过海水排出剩余热量。"
+  projects:future-ocean-habitat:foh-udc-path:body:
+    en: "**Server cooling and space heating.** Water warms from 40 °C to 45 °C as it flows through the server cold plates. A heat exchanger transfers this heat to the heating loop, raising the return water temperature from 33 °C to 43 °C. The two water circuits remain hydraulically isolated."
+    zh: "**服务器冷却与舱室供暖。** 冷却水流经服务器冷板时，水温由 40 °C 升至 45 °C。冷却水通过换热器将供暖回路的回水从 33 °C 加热至 43 °C，两套回路的水相互隔离。"
+  projects:future-ocean-habitat:fohimgudc001:alt:
+    en: "Three heat exchangers connect four loops serving the server cold plates, space heating, seawater heat rejection and domestic hot water."
+    zh: "三台换热器将服务器冷板、舱内供暖、海水排热与生活热水四条回路连接起来。"
+  projects:future-ocean-habitat:fohimgudc001:caption:
+    en: "Server cooling loop A is shown on the right. Heat exchanger AB transfers heat to loop B on the left for space heating, thermal storage and preheating domestic water in loop D. Heat exchanger AC at the bottom transfers the remaining heat to seawater loop C."
+    zh: "图中右侧为服务器冷却回路 A。热量经换热器 AB 传入左侧的供暖回路 B，分别用于舱室供暖、储热和预热生活用水（回路 D）。未回收的热量经下方的换热器 AC 传入海水回路 C。"
+  projects:future-ocean-habitat:foh-udc-sink:body:
+    en: "**Heat rejection when heating demand falls.** Once the thermal store reaches its design temperature and the base no longer requires heating, the seawater loop must remove the entire heat load. For seawater warming from 10 °C to 14 °C, removing 250 kW requires a flow rate of **14.93 kg/s**."
+    zh: "**供热需求降低时的散热。** 当储热罐达到设计温度、基地暂停用热时，海水回路需独立承担全部散热负荷。按海水从 10 °C 升至 14 °C 计算，带走 250 kW 热量所需的海水流量为 **14.93 kg/s**。"
+  projects:future-ocean-habitat:foh-heatpipes:alt:
+    en: "CAD section showing redundant heating pipes, the domestic hot water tank, the living quarters and a detail of heat exchanger BD."
+    zh: "CAD 剖面图展示供暖冗余管路、生活热水箱、居住区及 B–D 换热器局部。"
+  projects:future-ocean-habitat:foh-heatpipes:caption:
+    en: "The left panel shows the heating pipe and its standby line passing through the compartment wall. The right panel shows an enlarged view of the heat exchanger beside the domestic hot water tank. Recovered server heat preheats domestic water to 40 °C before a heat pump raises it to 60 °C for storage."
+    zh: "左图标出了穿过舱壁的供暖管道及其备用管道。右图放大了生活热水箱旁的换热器。生活用水经服务器余热预热至 40 °C，再由热泵加热至 60 °C 储存。"
+  projects:future-ocean-habitat:foh-seven-day-heat:body:
+    en: "**Seven days of emergency heating.** At the normal heat demand of 12 kW, seven days of continuous heating require 2,016 kWh. I allowed a 20% margin and specified a thermal storage capacity of **2,420 kWh**. Replenishing this reserve within 24 hours requires approximately 101 kW of thermal power. Including the concurrent heating demand brings the required heating capacity to **113 kW**."
+    zh: "**七天应急供热。** 以 12 kW 的日常热负荷计算，连续供热七天需 2,016 kWh。计入 20% 的余量后，我将储热容量定为 **2,420 kWh**。在 24 小时内补足这部分储热需要约 101 kW 热功率。加上同期的日常用热，供热系统需具备 **113 kW** 的供热能力。"
+  projects:future-ocean-habitat:foh-tank:alt:
+    en: "Cross-section showing the thermal storage tank beneath the compartment containing the parallel pipes."
+    zh: "剖面图显示供暖储热罐位于并排管路所在舱室的下方。"
+  projects:future-ocean-habitat:foh-tank:caption:
+    en: "The cross-section shows the thermal storage tank at the bottom of the habitation module. If the heat supply fails, the tank delivers stored heat to the living quarters through the pipes above it."
+    zh: "剖面图下方的储热罐位于居住舱底部。热源中断时，储热罐通过上方的管道向居住区供热。"
+  projects:future-ocean-habitat:foh-habitat-thermal:title:
+    en: "Backup heating during a shutdown of the underwater data centre"
+    zh: "水下数据中心停机期间的备用供热"
+  projects:future-ocean-habitat:foh-heat-switch:body:
+    en: "When the UDC shuts down for maintenance, server waste heat is no longer available. To maintain space heating and domestic hot water independently, I designed the equipment cooling loop of the energy system to serve as a backup heat source. In normal operation, this loop cools the unit that removes carbon dioxide from seawater, batteries, power converters and other equipment. Its design heat rejection capacity is approximately **1.6 MW**."
+    zh: "水下数据中心停机检修时，服务器余热随之中断。为保证基地在此期间仍能独立供暖和供应生活热水，我将能源系统中原本用于设备冷却的回路同时设计为备用热源。该回路平时负责冷却海水二氧化碳处理装置、蓄电池和功率变换器等设备，设计排热能力约为 **1.6 MW**。"
+  projects:future-ocean-habitat:foh-heat:alt:
+    en: "Functional flow diagram for thermal management of the base, showing assessment of UDC status, heating paths, water tanks and fault monitoring."
+    zh: "基地热管理功能流展示 UDC 状态判断、供热路径、水箱及故障监测。"
+  projects:future-ocean-habitat:foh-heat:caption:
+    en: "At the top, the controller checks whether the UDC is supplying heat to determine whether to activate the backup space heating and domestic hot water loops. The dashed blue box below shows the fault response. The controller uses sensor data to identify faults, isolates faulty equipment, switches to standby equipment and reports the outcome to the base control centre."
+    zh: "图中上方的控制系统根据水下数据中心的供热状态决定是否启用备用供暖和生活热水回路。下方蓝色虚线框表示故障处理过程：控制器根据传感器数据识别故障，隔离故障设备、切换至备用设备，并将处理结果上报基地控制中心。"
+  projects:future-ocean-habitat:foh-heat-pump:body:
+    en: "**Backup heating capacity.** Cooling water leaves the equipment at approximately 35 °C, below the 43 °C required for space heating. I therefore incorporated a heat pump to raise the supply temperature. At a coefficient of performance of 3, the heat pump draws 37.7 kW of electricity and extracts 75.3 kW of heat from the cooling water. Even when the UDC shuts down completely, the **113 kW** thermal output can meet the normal heating demand of the entire base and replenish emergency heat reserves within 24 hours."
+    zh: "**备用热源的供热能力。** 设备冷却水的出口温度约为 35 °C，低于供暖所需的 43 °C，因此我采用热泵提高供水温度。按供热性能系数为 3 计算，热泵消耗 37.7 kW 电功率，从冷却水中提取 75.3 kW 热功率，可提供 **113 kW** 热功率。即使水下数据中心完全停机，仍可满足全基地日常供热需求，并在 24 小时内补足应急储热。"
+  projects:future-ocean-habitat:foh-thermal-redundancy:body:
+    en: "**Redundant cooling circuits.** I provided two heat rejection circuits, one in service and one on standby. If the main circuit fails, the standby circuit takes over cooling while the thermal storage tank maintains heating during the changeover."
+    zh: "**备用回路的布置。** 我为设备排热系统配置了两条回路，一条运行，另一条备用。主回路故障时，备用回路接替冷却，切换期间由储热罐维持供暖。"
+  projects:future-ocean-habitat:foh-plant:alt:
+    en: "Thermal management schematic for the base showing the seawater heat exchanger in beige and the emergency heat recovery path in green."
+    zh: "基地热管理原理图，浅褐色标出海水换热器，绿色标出应急余热回收路径。"
+  projects:future-ocean-habitat:foh-plant:caption:
+    en: "In this diagram, loop A on the right cools equipment outside the UDC. The green heat exchanger AC and the heat pump transfer heat to the space heating loop C on the left. Heat exchanger CD preheats domestic water in loop D. Heat exchanger AB at the bottom transfers the remaining heat to seawater loop B."
+    zh: "本图中，右侧的回路 A 冷却数据中心以外的设备。绿色换热器 AC 配合热泵，将热量传给左侧的供暖回路 C。换热器 CD 为回路 D 中的生活用水预热。未回收的热量经下方的换热器 AB 排入海水回路 B。"
+  projects:future-ocean-habitat:foh-design-scope:body:
+    en: "I have omitted a detailed discussion of the remaining systems and structures because I did not lead their design."
+    zh: "其余系统及结构的设计并非由我主导，因此不在此详述。"
   profile:name:
     en: Yunxi Wu
     zh: 吴云熙

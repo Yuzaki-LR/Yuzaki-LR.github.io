@@ -29,7 +29,7 @@ const { chinese } = Astro.props;
     if (!link || !viewer || !image || !caption || !canvas) return;
     event.preventDefault();
     image.alt = link.querySelector('img')?.alt ?? '';
-    caption.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+    caption.textContent = link.closest('figure')?.querySelector('figcaption, .figure-explanation')?.textContent ?? '';
     viewer.showModal();
     image.src = link.href;
     canvas.scrollTo(0, 0);

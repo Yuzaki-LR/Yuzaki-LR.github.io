@@ -39,14 +39,14 @@ test('team project has exactly one protected contribution and no internal code',
     const project = await loadProjectFixture('future-ocean-habitat');
     const contributions = project.sections.filter((section) => section.kind === 'contribution');
     assert.equal(contributions.length, 1);
-    assert.equal(contributions[0].title, 'My Role and Contribution');
+    assert.equal(contributions[0].title, 'Project Leadership and Technical Contributions');
   }
   assert.equal((record.source.match(/kind="contribution"/g) ?? []).length, 1);
   assert.doesNotMatch(record.source, /\bWP\d+[A-Z]?\b/);
   const $ = load(await readBuiltRoute('/projects/future-ocean-habitat/'));
   const contribution = $('.contribution-section');
   assert.equal(contribution.length, 1);
-  assert.equal(contribution.find('h2').text().trim(), 'My Role and Contribution');
+  assert.equal(contribution.find('h2').text().trim(), 'Project Leadership and Technical Contributions');
   assert.notEqual(contribution.clone().children('h2').remove().end().text().trim(), '');
   assert.doesNotMatch($.root().text(), /\bWP\d+[A-Z]?\b/);
 });

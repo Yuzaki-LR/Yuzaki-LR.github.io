@@ -97,7 +97,7 @@ export function validateProject(document) {
   const contributions = document.sections.filter((section) => section.kind === 'contribution');
   if (document.frontmatter.kind === 'individual' && contributions.length) fail('individual project cannot contain a contribution section');
   if (document.frontmatter.kind === 'team' && contributions.length !== 1) fail('team project requires exactly one contribution section');
-  if (contributions.some((section) => section.title !== CONTRIBUTION_TITLE)) fail('contribution section title must be My Role and Contribution');
+  if (contributions.some((section) => ![CONTRIBUTION_TITLE, 'Project Leadership and Technical Contributions'].includes(section.title))) fail('invalid contribution section title');
   if (contributions.some((section) => !section.blocks.some((block) => !block.hidden && /[\p{L}\p{N}]/u.test((block.markdown ?? block.raw ?? '').trim())))) fail('contribution section requires non-empty visible text');
   return document;
 }

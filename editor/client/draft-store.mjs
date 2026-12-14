@@ -72,7 +72,7 @@ function ownershipError(project,{requireContent=false}={}){
   if(kind==='individual'&&contributions.length!==0)return'个人项目不能包含贡献章节';
   if(kind==='team'&&contributions.length!==1)return'团队项目必须有且仅有一个贡献章节';
   if(!['individual','team'].includes(kind))return'项目类型无效';
-  const contribution=contributions[0];if(contribution&&(contribution.title!==CONTRIBUTION_TITLE||contribution.hidden))return'团队贡献章节必须使用受保护标题且不能隐藏';
+  const contribution=contributions[0];if(contribution&&(![CONTRIBUTION_TITLE,'Project Leadership and Technical Contributions'].includes(contribution.title)||contribution.hidden))return'团队贡献章节必须使用受保护标题且不能隐藏';
   if(requireContent&&contribution&&!contribution.blocks.some(block=>!block.hidden&&/[\p{L}\p{N}]/u.test(contentOf(block))))return'团队贡献章节需要非空可见内容';
   return null;
 }

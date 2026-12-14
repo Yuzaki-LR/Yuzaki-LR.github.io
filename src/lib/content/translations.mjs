@@ -1,6 +1,11 @@
 import { zh } from './locale.mjs';
 import { parseImageBlock } from './image-block.mjs';
 
+// Keep each explanation attached to its image when the author reorders it.
+export function hasFigureParagraphs(slug) {
+  return slug === 'future-ocean-habitat';
+}
+
 // The editor, the preview and Astro all use the same list of translatable fields.
 // IDs survive reordering. The English source is kept with an override to detect edits.
 export function translationFields(draft) {
