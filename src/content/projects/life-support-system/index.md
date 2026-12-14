@@ -1,187 +1,124 @@
 ---
 kind: individual
-category: Individual detailed-design project
-title: Multi-Domain Life-Support Power and Control Simulation
-shortTitle: Life-Support Power and Control
-summary: >-
-  An individual Simulink/Simscape design coupling power conversion with
-  electrical, water, atmospheric-gas, thermal, mechanical and humidity
-  regulation for a future ocean habitat.
-role: Designer and modeller of the individually submitted detailed design
+category: "Individual design project"
+title: "Life Support System for an Underwater Habitat"
+shortTitle: "Simulation of Life Support Power Supply and Control"
+summary: "The water supply, oxygen generation, temperature control and humidity control systems in an underwater habitat share a common power supply. Switching equipment on and off changes the electrical load. I independently developed a multiphysics model of the life support system in Simulink and Simscape. I designed and simulated the power supply, water management, gas management, air conditioning and dehumidification systems.\n\nI parameterised non-ideal motor models using rated equipment specifications and accounted for line impedance, mechanical inertia and feedback from fan drag. I used rotational speed and electrical power to calculate water supply, oxygen generation and cooling capacities. The common bus controller maintains a supply voltage of 180 V. The individual subsystems switch equipment on and off and adjust fan speed and dehumidifier power in response to cabin conditions.\n\nBy accelerating changes in water volume, gas inventories, temperature and humidity, I simulated one week of system operation in a 10 s run. Following input voltage fluctuations and load switching, the bus voltage rapidly returned to near its nominal value of 180 V. The controllers regulated the volume of water in the tank and oxygen concentration within their specified ranges. Changes in condensation demand had a marked effect on total electrical power demand. The simulation clearly illustrates how the physical domains interact and exhibits characteristics of a digital twin."
+role: "I independently designed the power supply circuits and controllers, developed the equipment and environmental models, and ran the integrated simulations."
 methods:
   - MATLAB/Simulink
-  - Simscape Electrical
-  - Simscape Fluids
-  - Closed-loop control
 featured: true
 order: 2
 ---
 <!-- editor:section id="life-engineering-challenge" kind="standard" hidden="false" -->
-## Engineering Challenge
-<!-- editor:block id="block75d7dbfdeb154fb0be2c7ad2cf870f6e" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-model-scope" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="blockca06a8d1370642c4bf793ff94947dafc" type="image" hidden="false" width="100" -->
-![Image](./images/overall-private-09453346.png)
-Overall Model
-<!-- editor:block id="life-explanation-1" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-coupled-architecture" kind="standard" hidden="false" -->
-## Coupled System Architecture
-<!-- editor:block id="life-loop-overview" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-device-data" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-link-pump" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-link-cabin" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-control-strategy" kind="standard" hidden="false" -->
-## Control Strategy
-<!-- editor:block id="life-control-layers" type="paragraph" hidden="false" -->
-Supervisory feedback from oxygen, carbon-dioxide, water level, temperature and dew point produces enable signals and setpoints. The lower layer uses feedforward, PI correction, filtering and PWM to regulate the 180 V bus and actuator power. This is model control logic, not a real-time controller claim.
-<!-- editor:block id="life-supervisory" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-execution" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-split-reason" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-source-test" kind="standard" hidden="false" -->
-## Power Generation
+## System design and components
 <!-- editor:block id="life-domain-coupling" type="paragraph" hidden="false" -->
-The model couples electrical, rotational-mechanical, moist-air and thermal, gas-concentration and water-inventory behaviour. A disturbed 690 V three-phase source feeds a DC link and a regulated 180 V life-support bus. The conversion model includes current limiting, a pre-charge path, filtering, DC-link buffering and PWM-controlled buck conversion. Represented loads cover water intake, SWRO desalination, recovery and distribution, oxygen generation, carbon-dioxide removal, HVAC and humidity management; some are equivalent process loads rather than physical devices.
-<!-- editor:block id="life-series-rl" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-img-ac-disturbance" type="image" hidden="false" width="100" -->
-![](./images/ac-disturbance-c6e2238f.png)
-<!-- editor:block id="life-source-measurements" type="paragraph" hidden="false" -->
-
+The model comprises four subsystems: power supply and conversion, water management, oxygen and carbon dioxide management, and air conditioning and humidity control. The power supply subsystem rectifies the 690 V three-phase AC input and steps the resulting DC voltage down to 180 V to supply the other subsystems.
+<!-- editor:block id="life-control-layers" type="paragraph" hidden="false" -->
+Four pumps handle seawater intake, desalination, water recovery and distribution in the water management subsystem. The gas management subsystem comprises an electrolyser for oxygen generation and a carbon dioxide removal fan. The air conditioning and humidity control subsystem includes a compressor, a moist air circulation fan and a condensing dehumidifier. All nine loads share a 180 V DC bus. Several pumps start simultaneously when the tank needs refilling, and the electrolyser switches on when the oxygen concentration falls. The bus controller adjusts the power supply accordingly, while the individual subsystems continue to regulate equipment operation in response to the volume of water in the tank and the conditions in the cabin.
+<!-- editor:block id="blockca06a8d1370642c4bf793ff94947dafc" type="image" hidden="false" width="100" -->
+![Integrated model of the power supply, water management, gas management, air conditioning and dehumidification systems](./images/overall-private-09453346.png)
+Figure 1. Integrated model. The grey area on the left shows the three-phase source. The light blue area in the centre contains the rectifier and buck converters. The water management subsystem is at the lower right. The gas management subsystem is at the top centre, and the air conditioning and humidity control subsystem is at the upper right. Power lines and control signals connect the subsystems.
+<!-- editor:block id="life-process-scales" type="paragraph" hidden="false" -->
+**Accelerated simulation.** Filling the tank and accumulating oxygen in the cabin both take considerable time. To reduce computation time, I applied acceleration factors when integrating water and gas flows. I also scaled heat flow and moisture removal separately in the temperature and humidity model. A single 10 s simulation thus captures repeated equipment switching over one week and the effect of each switching event on the power supply.
 <!-- editor:section id="life-power-path" kind="standard" hidden="false" -->
-## Power Conversion
-<!-- editor:block id="life-bus-start" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-img-rectifier-buck" type="image" hidden="false" width="100" -->
-![](./images/rectifier-buck-ed5cab00.png)
-<!-- editor:block id="life-explanation-3" type="paragraph" hidden="false" -->
-
+## Three-phase supply, step-down conversion and start-up protection
+<!-- editor:block id="life-series-rl" type="paragraph" hidden="false" -->
+The increase in current when equipment starts causes a voltage drop along the supply lines. To model this effect, I included a resistance of 1 mΩ and an inductance of 100 μH per phase between the source and the rectifier. I also simulated brief undervoltage and overvoltage events at the source to assess voltage regulation under varying input conditions.
+<!-- editor:block id="life-img-ac-disturbance" type="image" hidden="false" width="100" -->
+![Voltage disturbance signals and line impedance in the three-phase supply model](./images/ac-disturbance-c6e2238f.png)
+Figure 2. Three-phase source and supply lines. The two pairs of step signals on the left generate the undervoltage and overvoltage events, respectively. The series resistors and inductors on the right represent the supply lines. Both source disturbances and line voltage drops caused by load changes affect the rectifier input.
 <!-- editor:block id="life-two-bucks" type="paragraph" hidden="false" -->
-
+Rectification of the three-phase AC supply produces approximately 900–1,000 V DC. The **first-stage buck converter** steps this voltage down to 180 V to supply all life support equipment. The carbon dioxide removal fan and the condensing dehumidifier each have a **second-stage buck converter**. Each converter draws power from the 180 V bus and adjusts the terminal voltage of its load. Independent pulse-width modulation (PWM) signals regulate fan speed and dehumidifier power while the common bus voltage remains stable.
+<!-- editor:block id="life-bus-start" type="paragraph" hidden="false" -->
+Charging the 5 mF filter capacitor in the rectifier circuit at start-up can draw a large inrush current. To limit this current, I added a 0.3 Ω pre-charge resistor in the charging path and included a current limiter and a timed bypass switch. The capacitor initially charges through the resistor. The bypass switch then closes to reduce resistive losses during normal operation. A bleeder resistor across the capacitor discharges it when the power supply is disconnected.
+<!-- editor:block id="life-img-rectifier-buck" type="image" hidden="false" width="100" -->
+![Rectifier, pre-charge circuit and two stages of buck conversion](./images/rectifier-buck-ed5cab00.png)
+Figure 3. Power supply and start-up protection. The rectifier and capacitor pre-charge circuit are on the left. The first-stage buck converter in the centre establishes the 180 V bus. The two second-stage buck converters on the right supply the carbon dioxide removal fan and the condensing dehumidifier, respectively. The bus capacitor buffers changes in power demand as equipment switches on and off.
 <!-- editor:section id="life-buck-loop" kind="standard" hidden="false" -->
-## DC Link to 180 V Buck PWM Control System
+## Voltage regulation of the 180 V common DC bus
 <!-- editor:block id="life-buck-feedforward" type="paragraph" hidden="false" -->
-
+Both upstream voltage fluctuations and downstream load switching affect the bus voltage. To address both disturbances, I combined input voltage feedforward with proportional–integral (PI) feedback of the bus voltage in the first-stage buck converter.
 <!-- editor:block id="life-buck-command" type="paragraph" hidden="false" -->
-
+The feedforward controller calculates the base duty cycle from the rectified voltage. It increases the duty cycle as the input voltage falls and decreases it as the input voltage rises. The PI controller then corrects the duty cycle based on the difference between the bus voltage and the 180 V reference. Feedforward responds promptly to input changes, while feedback corrects the remaining output voltage error.
 <!-- editor:block id="block3e053178b0f54fde9468d160f6923bd2" type="image" hidden="false" width="100" -->
-![Image](./images/180v-ac-pwm-fb6a7d5f.png)
-180 V DC Bus Buck Converter Closed-Loop PWM Control System
-<!-- editor:block id="life-explanation-7" type="paragraph" hidden="false" -->
-
+![Feedforward and PI feedback control of the first-stage buck converter](./images/180v-ac-pwm-fb6a7d5f.png)
+Figure 4. Bus voltage control. The division block in the centre calculates the feedforward duty cycle by dividing the reference voltage by the rectified voltage. The upper PI loop calculates a correction from the bus voltage feedback. The sum of these two signals controls the first-stage buck converter.
 <!-- editor:block id="life-bus-trace" type="paragraph" hidden="false" -->
-Under the documented disturbance and load-switching sequence, the simulated 180 V bus remained close to its reference while DC-link voltage and current changed. The reported traces also cover motor speed, gas states, cabin temperature, dew point, water level and PWM signals; no exact ripple, settling-time or universal-stability claim is made.
+At start-up, I applied low-pass filtering to the bus voltage feedback signal and limited both the duty cycle and its rate of change. These measures reduced transients during start-up and control adjustments. The figure below shows the voltage, current and duty cycle during supply disturbances and load switching. Despite large fluctuations in the input voltage of the buck converter, the bus voltage remained close to its nominal value of 180 V. The controller also effectively suppressed voltage spikes at start-up.
 <!-- editor:block id="life-img-bus-response" type="image" hidden="false" width="100" -->
-![](./images/bus-response-8fa01005.png)
-<!-- editor:block id="life-explanation-13" type="paragraph" hidden="false" -->
-
+![Bus voltage, current and duty cycle during undervoltage, overvoltage and load switching](./images/bus-response-8fa01005.png)
+Figure 5. Bus voltage regulation. In the upper panel, the rectified voltage (yellow) fell to approximately 770 V and rose to approximately 1,100 V. After each brief transient, the bus voltage (blue) returned to approximately 180 V. The duty cycle in the middle panel increased and decreased, respectively. The bus current in the lower panel varied with equipment power demand. The controller maintained the target supply voltage during input voltage changes and load switching.
 <!-- editor:section id="life-water-treatment" kind="standard" hidden="false" -->
-## Water Desalination, Distribution, Intake and Recovery Systems
-<!-- editor:block id="life-water-design" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-img-pump-motors" type="image" hidden="false" width="100" -->
-![](./images/pump-motors-fb55799a.png)
+## Pump operation and continuous water supply
 <!-- editor:block id="life-explanation-4" type="paragraph" hidden="false" -->
-
+The water management subsystem handles seawater intake, seawater reverse osmosis (SWRO) desalination, water recovery and distribution. Desalinated and recovered water enter the storage tank, and the distribution pump supplies water from the tank to the habitat. I configured the refill pumps to operate intermittently in response to the stored water volume. The distribution pump runs continuously, so the tank supplies water between refill cycles.
+<!-- editor:block id="life-electromechanical-loads" type="paragraph" hidden="false" -->
+**Effect of pump operation on water production.** I used non-ideal motor models to represent pump operation. I set the motor parameters using rated voltage, power, rated speed and no-load speed, and included mechanical inertia and load torque. For example, the desalination pump has a rated voltage of 180 V, a rated power of 370 W and a rated speed of 1,450 r/min. The model calculates water flow from motor speed, so the water balance reflects start-up, deceleration and changes in load.
+<!-- editor:block id="life-img-pump-motors" type="image" hidden="false" width="100" -->
+![Motor models for the intake, desalination, recovery and distribution pumps](./images/pump-motors-fb55799a.png)
+Figure 6. Models of the four pumps. Each pump has its own motor parameters and mechanical load. I also applied a random load torque to the distribution pump to examine how its speed and current respond to changes in the water supply load.
 <!-- editor:block id="life-water-account" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="blockf144bfcd6448445a8440f35a3686c2eb" type="image" hidden="false" width="100" -->
-![Image](./images/water-control-478cf5b4.png)
-Water Desalination, Distribution, Intake and Recovery Pump Control System
-<!-- editor:block id="life-explanation-9" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-water-switching" kind="standard" hidden="false" -->
-## Water Control Subsystem
+The desalination system was sized for a daily water demand of approximately 1,004 L. With a 20% margin, the design production capacity was approximately 1,205 L/day at the rated desalination pump speed of 1,450 r/min. The model calculates the volume of water in the tank by integrating the combined inflows of desalinated and recovered water minus the distribution outflow.
 <!-- editor:block id="life-tank-schedule" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-clock" type="paragraph" hidden="false" -->
-
+**Coordination of refilling and distribution.** When the stored water volume falls to 600 L, the intake, desalination and recovery pumps start simultaneously to replenish the water supply. All three pumps stop when the volume reaches 1,200 L.
+<!-- editor:block id="blockf144bfcd6448445a8440f35a3686c2eb" type="image" hidden="false" width="100" -->
+![Calculation of stored water volume and control of pump starting and stopping](./images/water-control-478cf5b4.png)
+Figure 7. Water balance and pump control logic. The lower part of the diagram converts pump speeds to flow rates and calculates the stored water volume from the net inflow. The upper right lists the rules for starting the pumps, stopping them or maintaining their current state. The upper left shows the controller connections to the four pumps.
+<!-- editor:block id="life-explanation-9" type="paragraph" hidden="false" -->
+The pump switching tests in Figures 8 and 9 used separate flow settings for water recovery and distribution. At 2,900 r/min, the corresponding flow rates were approximately 1,003 L/day and 131 L/day, respectively. The curves below show tank refilling, pump shutdown and continued water distribution at these flow rates.
 <!-- editor:block id="life-img-pump-speeds" type="image" hidden="false" width="100" -->
-![](./images/pump-speeds-f84db4ee.png)
-<!-- editor:block id="life-explanation-17" type="paragraph" hidden="false" -->
-
+![Speed profiles of the three refill pumps and the distribution pump](./images/pump-speeds-f84db4ee.png)
+Figure 8. Pump operation. The intake, desalination and recovery pumps stopped simultaneously at approximately 0.8 s and restarted at approximately 7.4 s. The distribution pump speed in the lower left remained near 2,900 r/min, indicating continuous water distribution while the refill pumps were off.
 <!-- editor:block id="life-img-freshwater-cycle" type="image" hidden="false" width="100" -->
-![](./images/freshwater-cycle-2d1af72d.png)
-<!-- editor:block id="life-explanation-18" type="paragraph" hidden="false" -->
-
+![Desalinated water production and stored water volume over time](./images/freshwater-cycle-2d1af72d.png)
+Figure 9. Water production and storage. The upper panel shows desalinated water production and the lower panel shows the stored water volume. Refilling stopped when the tank contained approximately 1,200 L. Continued distribution reduced the volume to 600 L, at which point refilling resumed. The upper and lower thresholds triggered pump shutdown and refilling, respectively, keeping the stored water volume within the specified range.
 <!-- editor:section id="life-electrolyser" kind="standard" hidden="false" -->
-## O₂ Generation
+## Oxygen generation and carbon dioxide removal in response to cabin conditions
 <!-- editor:block id="life-gas-balance" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-oxygen-demand" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="block3765f880ee14457789b15c77fdecca0d" type="image" hidden="false" width="100" -->
-![Image](./images/o2-control-03334bc2.png)
-O2/CO2 Management Control System (a) Simulink/Simscape implementation of the O2/CO2 management control system. (b) CO2 removal system control logic. (c) O2 electrolyser hysteresis control logic.
-<!-- editor:block id="life-explanation-8" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-carbon-removal" kind="standard" hidden="false" -->
-## CO₂ Removal Fan
+**Oxygen generation controlled by oxygen concentration.** A daily oxygen consumption of 9.568 kg and a 20% margin give a design oxygen generation capacity of approximately 11.48 kg/day. At 180 V, the equivalent resistance I used to model the electrolyser draws approximately 6 kW. The model calculates oxygen production from the simulated electrical power and subtracts crew oxygen consumption to update the amount of oxygen in the cabin. To represent fluctuations in oxygen consumption during daily crew activities, I added a Gaussian random disturbance to the baseline consumption. The electrolyser switches on when the oxygen concentration falls to 20.5% and off when it reaches 21.5%, avoiding the additional electricity consumption of continuous operation.
 <!-- editor:block id="life-air-fan" type="paragraph" hidden="false" -->
-
+**Demand-based speed control of the carbon dioxide removal fan.** The controller sends a start signal to the fan when the carbon dioxide concentration reaches 400 ppm. The model uses cabin temperature, pressure and carbon dioxide concentration to convert the specified removal demand into a target fan speed. I implemented local PI speed control to compare the target speed with the speed calculated by the motor model. The controller adjusts the motor terminal voltage through the second-stage buck converter to regulate the carbon dioxide removal rate.
 <!-- editor:block id="life-speed-feedback" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-carbon-return" type="paragraph" hidden="false" -->
-
+In the model, the drag torque on the fan increases with the square of its speed and acts continuously on the motor shaft. The model also uses motor speed to calculate the carbon dioxide removal rate. Speed changes caused by variations in the power supply or mechanical load therefore affect the calculated carbon dioxide concentration in the cabin.
+<!-- editor:block id="block3765f880ee14457789b15c77fdecca0d" type="image" hidden="false" width="100" -->
+![Oxygen and carbon dioxide management and local fan speed control](./images/o2-control-03334bc2.png)
+Figure 10. Gas management and fan speed control. (a) Calculation logic for carbon dioxide removal and oxygen supply. (b) Start and stop logic for the carbon dioxide removal system. (c) Start and stop logic for the oxygen supply unit.
 <!-- editor:section id="life-thermal-hvac" kind="standard" hidden="false" -->
-## HVAC
+## Cabin temperature control and dehumidification by condensation
+<!-- editor:block id="life-link-cabin" type="paragraph" hidden="false" -->
+The air conditioning system regulates cabin temperature, while the dehumidification system removes moisture from the air. I connected both systems to a common moist air model of the 9,390 m³ cabin. I introduced randomly varying heat and water vapour inputs to simulate changes in cabin air conditions. The gas management subsystem uses the same cabin temperature and pressure to calculate oxygen and carbon dioxide concentrations. Oxygen generation, carbon dioxide removal, temperature control and humidity control thus act on the same cabin environment.
 <!-- editor:block id="life-temperature" type="paragraph" hidden="false" -->
-
+**Cabin temperature control.** I represented the air conditioning compressor with a non-ideal motor model and used motor speed to calculate the equivalent heat flow for heating or cooling. Cooling starts when the cabin temperature rises 0.2 °C above the setpoint and stops when it returns to the setpoint. Heating starts when the cabin temperature falls at least 0.2 °C below the setpoint. I varied the temperature setpoint within the design range of 15–30 °C to assess how the equipment responded to changes in thermal demand.
+<!-- editor:block id="life-device-data" type="paragraph" hidden="false" -->
+**Dehumidification by air circulation.** The fan draws cabin air into the condensing tube. After cooling, the air passes through an air–water separator and a reheat tube before returning to the cabin. I connected the motor shaft of the moist air circulation fan directly to the fan model. The motor drives the airflow, while aerodynamic drag continuously loads the shaft. Changes in the air circuit therefore affect motor speed and power demand.
 <!-- editor:block id="life-img-moist-air" type="image" hidden="false" width="100" -->
-![](./images/moist-air-04a0c367.png)
-<!-- editor:block id="life-explanation-6" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-humidity" kind="standard" hidden="false" -->
-## Humidity Management System
-<!-- editor:block id="life-targets" type="paragraph" hidden="false" -->
-Documented model targets are water inventory 600–1200 L, desalination about 1200 L/day, oxygen 20.5–21.5%, carbon dioxide near 400 ppm, cabin temperature 15–30 °C and dew point below 12 °C. They are targets, not experimental outcomes.
+![Models of the cabin, moist air circulation loop, compressor and fan](./images/moist-air-04a0c367.png)
+Figure 11. Air conditioning and moist air circulation. In the dehumidification loop on the left, cabin air passes through the fan, condensing tube, air–water separator and reheat tube in sequence. The mechanical shaft transmits aerodynamic drag from the fan to the motor. The air conditioning model on the right uses compressor speed to calculate the equivalent heat flow for cabin heating or cooling.
 <!-- editor:block id="life-dehumidifier" type="paragraph" hidden="false" -->
-
+**Coordination of dehumidification and reheating.** Air cooled to remove moisture requires reheating to compensate for the temperature drop. I calculated the dew point from cabin temperature and relative humidity. The condensing dehumidifier determines the initial cooling demand from the cabin temperature. When the dew point reaches 12 °C, the controller increases cooling and activates reheating. It cancels the additional cooling when the dew point falls below 10 °C and stops reheating at 9.5 °C. The controller calculates the motor power for dehumidification and the heating power for reheating in real time. It uses air flow rate, humidity, temperature and pressure in these calculations and adjusts the equipment accordingly. The model represents the electrical load of the condensing dehumidifier as an equivalent resistance and regulates its terminal voltage using a PWM signal.
 <!-- editor:block id="block00a75a8f216148d39a5af729a9ca91f5" type="image" hidden="false" width="100" -->
-![Image](./images/hvac-control-fc34f9dd.png)
-HVAC and Humidity Management Control System
-<!-- editor:block id="life-explanation-10" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-condensation" type="paragraph" hidden="false" -->
-
+![Control of cabin temperature, dew point, cooling demand and power supply to the condensing dehumidifier](./images/hvac-control-fc34f9dd.png)
+Figure 12. Control of heating, ventilation and air conditioning (HVAC) and humidity management.
 <!-- editor:section id="life-simulation-evidence" kind="standard" hidden="false" -->
-## Simulation Evidence
-<!-- editor:block id="life-response-test" type="paragraph" hidden="false" -->
-
+## Simulation results for oxygen concentration control, carbon dioxide removal, dew point control, air conditioning performance and associated equipment
+<!-- editor:block id="life-targets" type="paragraph" hidden="false" -->
+The figure below shows how cabin conditions changed when oxygen generation, carbon dioxide removal, temperature control and humidity control operated simultaneously.
 <!-- editor:block id="life-img-cabin-response" type="image" hidden="false" width="100" -->
-![](./images/cabin-response-d52c1617.png)
+![Simulated oxygen and carbon dioxide concentrations, cabin temperature and dew point](./images/cabin-response-d52c1617.png)
+Figure 13. Cabin environmental control. The top row shows the oxygen generation rate and oxygen concentration. The middle row shows the carbon dioxide removal rate and carbon dioxide concentration. In the bottom row, the orange, yellow and blue curves represent the temperature setpoint, cabin temperature and dew point, respectively.
 <!-- editor:block id="life-explanation-19" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-combined-response" type="paragraph" hidden="false" -->
-
+As the electrolyser switched on and off, the oxygen concentration varied between 20.5% and 21.5%. The carbon dioxide concentration remained near 400 ppm. The cabin temperature gradually followed changes in the setpoint. The dew point cycled between approximately 9.5 and 12 °C, consistent with the switching thresholds for condensation and reheating.
 <!-- editor:block id="life-img-environment-power" type="image" hidden="false" width="100" -->
-![](./images/environment-power-51e9fffd.png)
-<!-- editor:block id="life-explanation-14" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-power-summary" type="paragraph" hidden="false" -->
-
+![Electrical power drawn by the air conditioning compressor, condensing dehumidifier, fans and electrolyser](./images/environment-power-51e9fffd.png)
+Figure 14. Equipment power demand. The top row shows the compressor and condensing dehumidifier, the middle row shows the carbon dioxide removal fan and moist air circulation fan, and the bottom row shows the electrolyser. The electrolyser switched a load of approximately 6 kW on and off in response to oxygen demand. The power drawn by the condensing dehumidifier (upper right) rose and fell with cooling demand, illustrating how environmental control altered the load on the power supply.
 <!-- editor:block id="life-img-source-load-power" type="image" hidden="false" width="100" -->
-![](./images/source-load-power-6fd5447c.png)
-<!-- editor:block id="life-explanation-11" type="paragraph" hidden="false" -->
-
-<!-- editor:section id="life-model-limitations" kind="standard" hidden="false" -->
-## Model Limitations and Next Steps
+![Comparison of three-phase input power and total power drawn by the nine loads](./images/source-load-power-6fd5447c.png)
+Figure 15. Total input power and total equipment power demand. The yellow curve shows the three-phase input power, and the blue curve shows the total power drawn by the nine loads. The enlarged view shows periodic fluctuations in input power, while load power remained relatively continuous. The rectifier filter capacitor and bus capacitor charged and discharged to buffer instantaneous differences between supply and demand.
 <!-- editor:block id="life-energy-ratio" type="paragraph" hidden="false" -->
-For the documented model configuration, the cumulative simulated input-output energy ratio is approximately 97.6%. This is a cumulative simulated input-output energy ratio, not measured physical-system or converter efficiency. Some average-value converter elements in the model use fixed idealised 100% efficiency settings. Instantaneous ratios can exceed unity when DC-link and buffer capacitors release stored energy; the report does not interpret this as physical efficiency above one.
-<!-- editor:block id="life-power-comparison" type="paragraph" hidden="false" -->
-
+**Cumulative energy efficiency.** When the filter capacitors discharge, the energy they release can cause the instantaneous ratio of load power to input power to exceed 100%. This ratio is therefore difficult to interpret as the instantaneous efficiency of the system. I integrated the three-phase input power and the recorded equipment power signals separately. I then assessed energy efficiency using the ratio of cumulative load energy to cumulative input energy.
 <!-- editor:block id="life-img-energy-ratio" type="image" hidden="false" width="100" -->
-![](./images/energy-ratio-eb6165a7.png)
-<!-- editor:block id="life-explanation-24" type="paragraph" hidden="false" -->
-
-<!-- editor:block id="life-future-fidelity" type="paragraph" hidden="false" -->
-The model retains rated-point device models and empirical gains. Higher-fidelity manufacturer maps, detailed SWRO and HVAC process models, thermal ports, ageing, fault modes and experimental validation remain future work; the present evidence does not establish hardware performance or validated digital-twin fidelity.
+![Ratio of cumulative load energy to cumulative input energy](./images/energy-ratio-eb6165a7.png)
+Figure 16. Ratio of cumulative load energy to cumulative input energy. At 9.89 s of simulation time, the nine loads had consumed approximately 97.6% of the three-phase input energy under the stated model and calculation settings.
+<!-- editor:block id="block192e12d1f6d54a1992fbf3372586e231" type="paragraph" hidden="false" -->
+At low loads, the impedances of the rectifier, buck converters and current limiter, together with losses in the pre-charge and bleeder circuits, reduce efficiency. As the load increases, cumulative energy efficiency approaches 97%. PWM control, energy buffering, demand-based equipment switching and closed-loop matching of supply to demand reduce unnecessary equipment operation and energy losses.
