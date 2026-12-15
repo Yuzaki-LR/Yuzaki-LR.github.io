@@ -12,16 +12,23 @@ const analytics = matomoConfig(
   <img alt={chinese ? '全站累计访问量' : 'Total site visits'} height="20" referrerpolicy="no-referrer" decoding="async" fetchpriority="low" />
   <span class="visit-total" hidden>{chinese ? '访问量' : 'Visits'} <b></b></span>
 </span>
-<span class="visit-privacy" hidden data-endpoint={analytics?.endpoint} data-site={analytics?.siteId}>
-  {analytics && <a href={analytics.privacyUrl} rel="noreferrer">{chinese ? 'IP 与地区统计说明' : 'IP and location privacy'}</a>}
-  <button type="button" disabled>{chinese ? '停用来源统计' : 'Opt out of location analytics'}</button>
-</span>
+{analytics && <a class="visit-privacy" href={analytics.privacyUrl} rel="noreferrer"
+  data-endpoint={analytics.endpoint} data-site={analytics.siteId}>
+  {chinese ? 'IP 与地区统计说明' : 'IP and location privacy'}
+</a>}
 <span class="owner-preview" hidden>
-  {chinese ? '站长预览 · 本次不计数' : 'Owner preview · Views excluded'}
+  {chinese ? '站长预览 · 仅公开计数器不计入本次访问' : 'Owner preview · Excluded from the public counter only'}
   <button type="button">{chinese ? '退出预览' : 'Exit preview'}</button>
 </span>
 <script>
-  import { reportEntry } from '../lib/matomo.mjs';
+  import { trackPageViews } from '../lib/matomo.mjs';
+
+  const production = !import.meta.env.DEV && location.hostname === 'yuzaki-lr.github.io';
+  if (production) {
+    trackPageViews(window, document.querySelector<HTMLElement>('.visit-privacy')?.dataset);
+  }
+
+  // Only the public Hits badge deduplicates visits and excludes owner previews.
   const key = 'yunxi-owner-preview';
   const visitKey = 'yunxi-site-visit';
   const totalKey = 'yunxi-visit-total';
@@ -121,7 +128,7 @@ const analytics = matomoConfig(
 
   if (preview) {
     if (notice) notice.hidden = false;
-    // Carry the exclusion to other site pages, including links opened in new tabs.
+    // Carry the badge exclusion to other site pages, including links opened in new tabs.
     const keepPreview = (event: Event) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a[href]');
@@ -142,53 +149,13 @@ const analytics = matomoConfig(
       url.searchParams.delete('preview');
       location.replace(url.href);
     });
-  } else if (!automated && badge && image && location.hostname === 'yuzaki-lr.github.io' &&
-             window.top === window.self && !import.meta.env.DEV) {
-    const privacy = document.querySelector<HTMLElement>('.visit-privacy');
-    const optOutKey = 'yunxi-disable-matomo';
-    const optedOut = () => {
-      try { return localStorage.getItem(optOutKey) === '1'; } catch { return true; }
-    };
-    const privacySignal = navigator.doNotTrack === '1' ||
-      (navigator as Navigator & {globalPrivacyControl?: boolean}).globalPrivacyControl === true;
-    const toggle = privacy?.querySelector('button');
-    if (privacy && toggle) {
-      const zh = document.documentElement.lang === 'zh-CN';
-      function updatePreference() {
-        if (!toggle) return;
-        toggle.textContent = privacySignal ? (zh ? '已按浏览器设置停用' : 'Disabled by browser')
-          : optedOut() ? (zh ? '启用来源统计' : 'Allow location analytics')
-          : (zh ? '停用来源统计' : 'Opt out of location analytics');
-        toggle.disabled = privacySignal;
-      }
-      updatePreference();
-      privacy.hidden = false;
-      toggle.addEventListener('click', () => {
-        try {
-          if (optedOut()) localStorage.removeItem(optOutKey);
-          else {
-            localStorage.setItem(optOutKey, '1');
-            window.dispatchEvent(new Event('portfolio:matomo-disabled'));
-          }
-          updatePreference();
-        } catch {
-          toggle.disabled = true;
-          toggle.textContent = zh ? '来源统计已停用' : 'Location analytics disabled';
-        }
-      });
-    }
+  } else if (production && !automated && badge && image && window.top === window.self) {
     const countView = async () => {
       if (document.visibilityState !== 'visible') return;
       document.removeEventListener('visibilitychange', countView);
       if (!firstEntry()) {
         void showTotal(badge, image);
         return;
-      }
-      const allowed = () => !privacySignal && !optedOut();
-      if (allowed()) {
-        const { endpoint, site } = privacy?.dataset ?? {};
-        const report = endpoint && site ? () => reportEntry(endpoint, site, location) : null;
-        window.dispatchEvent(new CustomEvent('portfolio:matomo-entry', { detail: { allowed, report } }));
       }
       // Give the first page a chance to cache the image, but never block on registration.
       await Promise.race([prepareBadgeCache(true), new Promise(resolve => setTimeout(resolve, 2000))]);
@@ -204,10 +171,7 @@ const analytics = matomoConfig(
   }
 </script>
 <style>
-  .visit-privacy:not([hidden]) { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .4rem .9rem; }
-  .visit-privacy :is(a,button) { font: inherit; color: inherit; text-decoration: underline; text-underline-offset: .18em; }
-  .visit-privacy button { background: none; border: 0; padding: 0; }
-  .visit-privacy button:disabled { cursor: default; text-decoration: none; }
+  .visit-privacy { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
   .owner-preview:not([hidden]) { display:inline-flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
   .owner-preview button { color:inherit; font:inherit; background:none; padding:0; border:0; text-decoration:underline; }
   .site-views:not([hidden]) { display:inline-flex; vertical-align:middle; align-items:center; }
