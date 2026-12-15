@@ -67,56 +67,6 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString(
         }
       } catch {}
     </script>
-    <!-- Matomo: SiteViews emits this once for an eligible first visit. -->
-    <script is:inline>
-      window.addEventListener('portfolio:matomo-entry', ({ detail }) => {
-        const { allowed, report } = detail;
-        function start() {
-          if (!allowed()) return;
-          if (document.visibilityState !== 'visible') {
-            document.addEventListener('visibilitychange', schedule, { once: true });
-            return;
-          }
-          // A configured self-hosted collector replaces the hosted tracker.
-          if (report) return report();
-          if (document.getElementById('matomo-tracker')) return;
-
-          const u = 'https://tongji.mmoke.com/';
-          const _paq = window._paq = window._paq || [];
-          _paq.push(['setTrackerUrl', u + 'matomo.php']);
-          _paq.push(['setSiteId', '1']);
-          _paq.push(['disableCookies']);
-          _paq.push(['setCustomUrl', location.origin + location.pathname]);
-          _paq.push(['setReferrerUrl', '']);
-          _paq.push(['setLinkTrackingTimer', 0]);
-
-          const script = document.createElement('script');
-          script.id = 'matomo-tracker';
-          script.async = true;
-          script.fetchPriority = 'low';
-          script.referrerPolicy = 'no-referrer';
-          script.src = u + 'matomo.js';
-          script.onload = () => {
-            if (!allowed()) return;
-            window._paq.push(['trackPageView']);
-            window._paq.push(['enableLinkTracking']);
-          };
-          window.addEventListener('portfolio:matomo-disabled', () => {
-            window._paq.push(['requireConsent']);
-          }, { once: true });
-          document.head.appendChild(script);
-        }
-        function schedule() {
-          if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(start, { timeout: 3000 });
-          } else {
-            window.setTimeout(start, 1000);
-          }
-        }
-        if (document.readyState === 'complete') schedule();
-        else window.addEventListener('load', schedule, { once: true });
-      }, { once: true });
-    </script>
   </head>
   <body style={`--background:${site.theme.background};--surface:${site.theme.surface};--text:${site.theme.text};--accent:${site.theme.accent};--focus:${site.theme.focus};`}>
     <a class="skip-link" href="#main-content">{chinese ? '跳至正文' : 'Skip to main content'}</a>
