@@ -47,7 +47,7 @@ body .language-switch {
 }
 body .language-switch:hover { background: var(--highlight); text-decoration: none; }
 body .theme-toggle { color: var(--ink); padding: 0; }
-#research-heading, #projects-heading, #education, .paper-row { scroll-margin-top: 104px; }
+#awards, #research-heading, #projects-heading, #education, .paper-row { scroll-margin-top: 104px; }
 #about .initials-art {
   position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 21px;
   display: grid; place-items: center; background: #10334b url('/assets/wave-field.svg') center/cover no-repeat;

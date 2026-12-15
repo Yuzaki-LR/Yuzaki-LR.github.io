@@ -5,7 +5,7 @@ import type { APIContext } from 'astro';
 interface Asset { kind: 'project' | 'site'; slug?: string; name: string; relativeSource: string; bytes: Uint8Array; }
 
 export async function getStaticPaths() {
-  const repository = await loadSiteRepository();
+  const repository = await loadSiteRepository({ publicOnly: true });
   return listStaticAssetRoutes(repository).filter((asset: Asset) => asset.kind === 'project').map((asset: Asset) => ({
     params: { slug: asset.slug, name: assetStem(asset.relativeSource) }, props: { asset },
   }));

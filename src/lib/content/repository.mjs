@@ -9,6 +9,7 @@ import { parseResearchFile } from './research-file.mjs';
 import { validatePage, validateProject, validateResearch, validateSite } from './schema.mjs';
 import { parseAssetName } from './asset-routes.mjs';
 import { parseImageBlock } from './image-block.mjs';
+import { isPublicProject } from './home-sections.mjs';
 
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const slugPattern = /^[a-z][a-z0-9-]{0,62}$/;
@@ -59,7 +60,7 @@ async function loadProjectImages(root, slug, document, io) {
   }
   return images;
 }
-async function loadProjectRecords(root, io) {
+async function loadProjectRecords(root, io, publicOnly) {
   const directory = path.join(root, 'projects');
   try { await io.lstat(directory); } catch { return []; }
   const records = [];
@@ -69,14 +70,16 @@ async function loadProjectRecords(root, io) {
     const document = parseProjectFile(await io.readFile(sourcePath, 'utf8'));
     document.slug = entry.name;
     validateProject(document);
+    // Keep archived projects available to the local editor, including their original images.
+    if (publicOnly && !isPublicProject(document)) continue;
     records.push({ slug: entry.name, document, sourcePath, images: await loadProjectImages(root, entry.name, document, io) });
   }
   return records.sort((a, b) => a.document.frontmatter.order - b.document.frontmatter.order);
 }
-export async function loadProjects({ contentRoot, io = nodeFs } = {}) {
+export async function loadProjects({ contentRoot, io = nodeFs, publicOnly = false } = {}) {
   contentRoot ??= await defaultContentRoot(io);
   const root = await realDirectory(contentRoot instanceof URL ? contentRoot : contentRoot, 'content root is invalid', io);
-  return (await loadProjectRecords(root, io)).map(({ document }) => document);
+  return (await loadProjectRecords(root, io, publicOnly)).map(({ document }) => document);
 }
 async function loadResearch(root, io) {
   const directory = path.join(root, 'research');
@@ -112,7 +115,7 @@ export async function computeRepositoryManifest(repositoryRoot, { io = nodeFs } 
   for (const file of files) { hash.update(file); hash.update('\0'); hash.update(await io.readFile(path.join(root, ...file.split('/')))); hash.update('\0'); }
   return { hash: hash.digest('hex'), files };
 }
-export async function loadSiteRepository({ contentRoot, io = nodeFs } = {}) {
+export async function loadSiteRepository({ contentRoot, io = nodeFs, publicOnly = false } = {}) {
   contentRoot ??= await defaultContentRoot(io);
   const root = await realDirectory(contentRoot instanceof URL ? contentRoot : contentRoot, 'content root is invalid', io);
   const sitePath = await regularFile(root, 'site.yml', 'site configuration is invalid', io);
@@ -121,7 +124,7 @@ export async function loadSiteRepository({ contentRoot, io = nodeFs } = {}) {
   validateSite(site);
   const about = parsePageFile(await io.readFile(aboutPath, 'utf8'));
   validatePage(about);
-  const [projects, research, manifest] = await Promise.all([loadProjectRecords(root, io), loadResearch(root, io), computeRepositoryManifest(root, { io })]);
+  const [projects, research, manifest] = await Promise.all([loadProjectRecords(root, io, publicOnly), loadResearch(root, io), computeRepositoryManifest(root, { io })]);
   const images = projects.flatMap((project) => project.images);
   for (const source of siteImageSources(site, research)) {
     const label = source === site.avatar.src || source === site.media?.dark?.avatar ? 'site avatar' : 'site background';

@@ -12,7 +12,8 @@ methods:
   - MATLAB
   - Signal processing
   - BER and MSE analysis
-featured: true
+featured: false
+status: archived
 order: 3
 ---
 <!-- editor:section id="comm-system-model" kind="standard" hidden="false" -->

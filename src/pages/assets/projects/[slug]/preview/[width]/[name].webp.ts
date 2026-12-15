@@ -5,7 +5,7 @@ import { assetStem, listStaticAssetRoutes } from '../../../../../../lib/content/
 import type { APIContext } from 'astro';
 
 export async function getStaticPaths() {
-  const repository = await loadSiteRepository();
+  const repository = await loadSiteRepository({ publicOnly: true });
   return listStaticAssetRoutes(repository).filter(asset => asset.kind === 'project').flatMap(asset =>
     [480, 960, 1600].map(width => ({
       params: { slug: asset.slug, width: String(width), name: assetStem(asset.relativeSource) },

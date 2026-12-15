@@ -4,7 +4,7 @@ import { loadSiteRepository } from '../../lib/content/repository.mjs';
 import { reviewPath, reviewSlug } from '../../lib/content/aircraft-review.mjs';
 
 export async function getStaticPaths() {
-  const { projects, research } = await loadSiteRepository();
+  const { projects, research } = await loadSiteRepository({ publicOnly: true });
   const reviews = research.some(entry => entry.slug === reviewSlug) ? [reviewPath] : [];
   return [undefined, 'research', ...reviews, 'projects', ...projects.map(({slug}) => 'projects/' + slug)]
     .map(path => ({ params: { path } }));

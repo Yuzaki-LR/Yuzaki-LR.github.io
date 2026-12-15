@@ -17,7 +17,7 @@
   const chinese = root.lang === 'zh-CN';
   const languageSwitch = document.querySelector('.language-switch');
   languageSwitch.addEventListener('click', () => {
-    const anchors = document.querySelectorAll('#about, #news, #research-heading, .manuscript-entry[id], #experience, #education, #projects-heading, .project-section[id]');
+    const anchors = document.querySelectorAll('#about, #news, #awards, #research-heading, .manuscript-entry[id], #projects-heading, #experience, #education, .project-section[id]');
     const current = [...anchors].filter(section => section.getBoundingClientRect().top <= 150).pop();
     languageSwitch.hash = scrollY > 100 && current ? current.id : '';
   });

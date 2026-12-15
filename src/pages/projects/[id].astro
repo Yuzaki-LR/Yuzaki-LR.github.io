@@ -3,7 +3,7 @@ import AcademicPage from '../../components/AcademicPage.astro';
 import { loadProjects } from '../../lib/content/repository.mjs';
 
 export async function getStaticPaths() {
-  const projects = await loadProjects();
+  const projects = await loadProjects({ publicOnly: true });
   return projects.map(({ slug }) => ({ params: { id: slug } }));
 }
 ---

@@ -21,7 +21,7 @@ import { renderSafeMarkdown } from '../lib/content/safe-render.mjs';
 interface Props { path?: string; chinese?: boolean }
 const {path = '', chinese = false} = Astro.props;
 const t = (en: string, cn: string) => chinese ? cn : en;
-const repository = await loadSiteRepository();
+const repository = await loadSiteRepository({ publicOnly: true });
 const translated = localizeDraft(repository);
 const siteEn = toPublicSiteModel(repository,{base:import.meta.env.BASE_URL});
 const siteZh = toPublicSiteModel(translated,{base:import.meta.env.BASE_URL});
@@ -76,6 +76,7 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
   {home && <ProfileSidebar profile={profile} base={local} story={story} schoolAnchor={site.experienceAnchor} direction={site.about.currentDirection} directionAlign={site.about.directionAlign} chinese={chinese}/>}
   <div id="academic-content">
     {home && <News home={site.home} local={local} chinese={chinese}/>}
+    {home && <Experience home={site.home} profile={profile} chinese={chinese} panel="awards" base={base}/>}
 
     {review && <AircraftReview paper={review} chinese={chinese} base={base}/>}
     {path === 'research' && <Fragment>
@@ -100,7 +101,6 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
       </section>)}
     </div>}
 
-    {home && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
     {(projectsPage || home) && <section class="reading-section" id="projects">
       <div class="section-line" id="projects-heading">
         {home ? <h2>{sectionTitle(site.home,'projects',chinese)}</h2> : <h1>{t('Projects','项目')}</h1>}
@@ -113,7 +113,7 @@ const description = review?.frontmatter.summary ?? detail?.frontmatter.summary ?
         {shown.map(project => <ProjectListItem project={project} headingLevel={home ? 'h3' : 'h2'} base={base} chinese={chinese} detailed={projectsPage}/>)}
       </div>
     </section>}
-    {projectsPage && <Experience home={site.home} profile={profile} chinese={chinese} path={path} base={base}/>}
+    {(home || projectsPage) && <Experience home={site.home} profile={profile} chinese={chinese} panel={home ? 'background' : 'skills'} base={base}/>}
     {detail && <article class="project-document">
       <a class="breadcrumb" href={local + 'projects/'}>← {t('All projects','全部项目')}</a>
       <ProjectDocument project={detail} base={base} chinese={chinese} figureSizes={figureSizes} />

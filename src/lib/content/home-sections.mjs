@@ -1,5 +1,9 @@
 const pair = (en, zh = '') => ({ en, zh });
 
+export function isPublicProject(document) {
+  return document.frontmatter.status !== 'archived';
+}
+
 export const defaultTitles = {
   news: pair('News','近况'), publications: pair('Publications','已发表论文'),
   manuscripts: pair('Manuscripts','研究稿件'), experience: pair('Experience','经历'),
@@ -53,7 +57,7 @@ export const defaultHome = {
     {
       hidden: false, icon: 'research',
       title: pair('Text-guided 3D medical imaging', '文本引导的三维医学影像研究'),
-      date: pair('Jun 2026 – present', '2026.06 至今'),
+      date: pair('Jun 2026 – Nov 2026', '2026.06 – 2026.11'),
       role: pair('Undergraduate researcher, University of Birmingham', '伯明翰大学本科生研究员'),
       description: pair('Supervisor · Dr Le Zhang', '指导老师 · Le Zhang 博士'),
     },

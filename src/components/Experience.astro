@@ -5,15 +5,15 @@ import { experienceCovers, imageStyle } from '../lib/content/render-model.mjs';
 interface Props {
   chinese: boolean;
   profile: { degree: string | null; institution: string | null };
-  path: string;
+  panel: 'awards' | 'background' | 'skills';
   base: string;
   home?: typeof defaultHome;
 }
-const { chinese, profile, path, home, base } = Astro.props;
+const { chinese, profile, panel, home, base } = Astro.props;
 const { experience, education, awards, skills } = homeContent(home, profile, chinese);
 const t = (en: string, cn: string) => chinese ? cn : en;
 ---
-{path !== 'projects' && experience.length > 0 && <section id="experience" class="page-section experience-section" aria-labelledby="experience-title">
+{panel === 'background' && experience.length > 0 && <section id="experience" class="page-section experience-section" aria-labelledby="experience-title">
   <h2 id="experience-title">{sectionTitle(home,'experience',chinese)}</h2>
   <ol class="experience-list">
     {experience.map(item => <li class="experience-item">
@@ -33,7 +33,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
     </li>)}
   </ol>
 </section>}
-{path !== 'projects' && education.length > 0 && <section class="reading-section education" id="education">
+{panel === 'background' && education.length > 0 && <section class="reading-section education" id="education">
   <h2>{sectionTitle(home,'education',chinese)}</h2>
   {education.map(item => <div class="education-item">
     <div class="experience-header">
@@ -43,7 +43,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
     {item.degree && <p>{item.degree}</p>}
   </div>)}
 </section>}
-{path !== 'projects' && awards.length > 0 && <section class="reading-section" id="awards">
+{panel === 'awards' && awards.length > 0 && <section class="reading-section" id="awards">
   <h2>{sectionTitle(home,'awards',chinese)}</h2>
   {awards.map(item => <div class="education-item">
     <p class="award">
@@ -52,7 +52,7 @@ const t = (en: string, cn: string) => chinese ? cn : en;
     </p>
   </div>)}
 </section>}
-{path === 'projects' && skills.length > 0 && <section class="reading-section" id="skills">
+{panel === 'skills' && skills.length > 0 && <section class="reading-section" id="skills">
   <h2>{sectionTitle(home,'skills',chinese)}</h2>
   <dl class="skill-list">{skills.map(item => <div><dt>{item.title}</dt><dd>{item.description}</dd></div>)}</dl>
 </section>}

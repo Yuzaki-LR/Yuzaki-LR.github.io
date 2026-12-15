@@ -115,7 +115,7 @@ home:
         zh: 文本引导的三维医学影像研究
       date:
         en: Jun 2026 – Nov 2026
-        zh: 2026.06 至今
+        zh: 2026.06 – 2026.11
       role:
         en: Undergraduate researcher, University of Birmingham
         zh: 伯明翰大学本科生研究员
@@ -139,7 +139,7 @@ home:
         en: LiDAR data acquisition, point cloud preprocessing with Open3D and MATLAB,
           and ROS integration.
         zh: 激光雷达数据采集、基于 Open3D 与 MATLAB 的点云预处理，以及 ROS 通信集成。
-      image: ./site-images/3ca3f5f3-08a5-47d8-99a0-7fa9a26b12e9-01244986.png
+      image: ./site-images/lidar-cover-clean.png
       imageScale: 130
       imageOpacity: 100
     - hidden: false
@@ -209,6 +209,45 @@ home:
         zh: ""
       hidden: false
 translations:
+  projects:lidar-3d-perception:title:
+    en: "LiDAR-Based 3D Perception for Embodied AI Systems"
+    zh: "面向具身智能系统的激光雷达三维感知"
+  projects:lidar-3d-perception:shortTitle:
+    en: "LiDAR-Based 3D Perception"
+    zh: "激光雷达三维感知"
+  projects:lidar-3d-perception:category:
+    en: "Team research project · Chengdu, China · Jul–Sep 2025"
+    zh: "团队研究项目 · 中国成都 · 2025 年 7 月至 9 月"
+  projects:lidar-3d-perception:role:
+    en: "Undergraduate Research Assistant, UESTC"
+    zh: "电子科技大学本科生科研助理"
+  projects:lidar-3d-perception:summary:
+    en: "I developed a pipeline for collecting and preprocessing 3D point clouds and connected the perception modules to a robotic platform. In accordance with the policies of the University of Electronic Science and Technology of China (UESTC), the project data, experimental details and research results are not publicly disclosed."
+    zh: "我为机器人感知系统开发了三维点云采集与预处理流程，并将感知模块接入机器人平台。根据电子科技大学的相关规定，本项目的数据、实验细节及研究成果均不予公开。"
+  projects:lidar-3d-perception:lidar-contribution:title:
+    en: "My Role and Contribution"
+    zh: "个人职责与团队协调"
+  projects:lidar-3d-perception:lidar-coordination:body:
+    en: "I coordinated a small undergraduate research team, organising LiDAR data acquisition, point cloud preprocessing, parameter tuning and validation. I defined the milestones and deliverables for each stage."
+    zh: "我协调本科生研究小组开展激光雷达数据采集、点云预处理、参数调优与验证工作，明确各阶段的任务、时间节点和交付内容。"
+  projects:lidar-3d-perception:lidar-acquisition:title:
+    en: "Data acquisition and point cloud preprocessing"
+    zh: "数据采集与点云预处理"
+  projects:lidar-3d-perception:lidar-interfaces:body:
+    en: "I developed communication interfaces in Python for LiDAR and photoelectric sensors. The acquisition software continuously collected raw 3D point clouds and stored them in PCD files for preprocessing."
+    zh: "我使用 Python 开发了激光雷达和光电传感器的通信接口，实现连续数据采集。采集程序将原始三维点云保存为 PCD 文件，供后续处理。"
+  projects:lidar-3d-perception:lidar-processing:body:
+    en: "I designed the preprocessing pipeline in Open3D and MATLAB. I used voxel grid filtering to reduce the number of points per frame while retaining the geometry of objects in the scene."
+    zh: "我使用 Open3D 和 MATLAB 设计点云预处理流程，通过体素网格滤波减少单帧点数，同时尽量保留场景中物体的几何结构。"
+  projects:lidar-3d-perception:lidar-tradeoffs:body:
+    en: "A coarser grid reduces the number of points to process but can obscure fine features. I compared settings by examining point retention, geometric fidelity and preprocessing time per frame."
+    zh: "体素网格越粗，需要处理的点越少，但物体的局部细节也更容易丢失。因此，我从点云保留率、几何结构保真度和单帧预处理耗时三个方面比较不同的参数设置。"
+  projects:lidar-3d-perception:lidar-integration:title:
+    en: "Robot integration and 3D object annotation"
+    zh: "机器人平台集成与三维目标标注"
+  projects:lidar-3d-perception:lidar-ros:body:
+    en: "I implemented communication between the perception modules and the robotic platform using the Robot Operating System (ROS). I also helped annotate 3D objects in the point clouds for use in downstream perception models."
+    zh: "我基于机器人操作系统（ROS）实现了感知模块与机器人平台之间的通信，并参与点云中的三维目标标注，为后续感知模型提供标注数据。"
   projects:life-support-system:title:
     en: "Life Support System for an Underwater Habitat"
     zh: "水下基地生命支持系统"
@@ -866,15 +905,18 @@ translations:
       segmentation models, general-purpose abnormality detection models, and
       text-guided segmentation models."
     zh: 如图展示了ReXGroundingCT公开验证集中部分模型以及部分专一病种分割专家的预测与真实标注（GT）之间的差异，以及利用ROI框裁剪已有分割结果以来减少假阳性、改善Dice的潜在效果。可以看到，对于专家模型或是已有的通用检测模型或是已有的文本引导的分割模型，其在足够小的紧致框进行直接裁剪后，都可以使得dice得到有效的提升。
+  projects:tiger:tiger-preprint:body:
+    en: "**arXiv preprint** · We have prepared a conference version of our TIGER paper for submission to MICCAI 2027. We plan to post this version on arXiv before January 2027."
+    zh: "**arXiv 预印本** · 我们已完成 TIGER 会议论文的撰写，拟投稿至 MICCAI 2027。该版本的预印本预计于 2027 年 1 月前发布。"
   projects:tiger:tiger-coverage:body:
-    en: I evaluated TIGER’s ability to localise 13 categories of pulmonary lesions
-      on the ReXGroundingCT validation set. At decoder layer 16, the predicted
-      regions achieved 92.2% mean coverage of target lesion voxels across
-      findings, while retaining 5.68% of the CT volume on average. Across
-      decoder layers, the predicted regions generally became more compact while
-      covering a larger fraction of the target lesions.
-    zh: 我在 ReXGroundingCT 验证集上评估了 TIGER 对 13 类肺部病灶的定位效果。第 16 层预测区域的逐描述平均目标病灶体素覆盖率为
-      92.2%，平均保留 5.68% 的 CT 体积**。可以看到，定位效果层层细化，框逐渐变小，变准。
+    en: "I evaluated TIGER’s ability to localise 13 categories of pulmonary lesions on the ReXGroundingCT validation set. At layer 16 of the Transformer decoder (the earlier version had only 8 layers), the predicted regions achieved 92.2% mean coverage of target lesion voxels across findings, while retaining 5.68% of the CT volume on average. Across decoder layers, the predicted regions generally became more compact while covering a larger fraction of the target lesions."
+    zh: "我在 ReXGroundingCT 验证集上评估了 TIGER 对 13 类肺部病灶的定位效果。在 Transformer 解码器的第 16 层（早期版本仅有 8 层），预测区域的逐描述平均目标病灶体素覆盖率为 92.2%，平均保留 5.68% 的 CT 体积。可以看到，定位效果层层细化，框逐渐变小，变准。"
+  projects:tiger:tiger-inference:body:
+    en: "**Run segmentation inside the ROI.** With the revised training procedure, nnU-Net achieved a whole-volume baseline Dice score of **0.1952** (up from **0.12** with the official nnU-Net training configuration). On 200 CT scans, Dice increased from 19.52% to 27.50% after filtering the whole-volume predictions and to 32.94% when inference ran inside the predicted regions. Restricting inference reduced runtime from 10 h 05 min to 1 h 54 min."
+    zh: "**在 ROI 内运行分割。** 改进训练方法后，nnU-Net 全体积推理的基线 Dice 为 **0.1952**（早期采用 nnU-Net 官方训练配置时为 **0.12**）。在 200 例 CT 上，对全体积预测结果进行筛选后，Dice 从 19.52% 提高至 27.50%，直接在预测区域内推理时则达到 32.94%。限定推理范围后，运行时间从 10 小时 05 分钟缩短至 1 小时 54 分钟。"
+  projects:tiger:tiger-submissions:body:
+    en: "I submitted predictions to the [official ReXGroundingCT leaderboard](https://rexrank.ai/ReXGroundingCT/) under two names: **TIGER (TA)** for TIGER with nnU-Net and **TIGER (TA2)** for TIGER with TAGS. For both submissions, restricting inference to the ROIs predicted by TIGER reduced inference time while closely matching the segmentation performance of each model run alone on the full CT volume."
+    zh: "我向 [ReXGroundingCT 官方排行榜](https://rexrank.ai/ReXGroundingCT/) 提交了两组预测结果。TIGER 与 nnU-Net 的组合以 **TIGER (TA)** 提交，TIGER 与 TAGS 的组合以 **TIGER (TA2)** 提交。两组提交均将推理范围限定在 TIGER 预测的 ROI 内，与相应分割模型单独进行全体积 CT 推理相比，推理时间更短，分割性能基本一致。"
   projects:tiger:tiger-multiple:body:
     en: I also compared TIGER with two established lung segmentation methods to
       assess how selectively it localises lesions described in text. In a

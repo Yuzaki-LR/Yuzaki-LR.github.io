@@ -22,7 +22,7 @@ order: 0
 <!-- editor:block id="tiger-availability" type="paragraph" hidden="false" -->
 **Code** · The full code will be released after peer review.
 <!-- editor:block id="tiger-preprint" type="paragraph" hidden="false" -->
-**arXiv preprint** · Coming soon. Planned for release before January 2027.
+**arXiv preprint** · We have prepared a conference version of our TIGER paper for submission to MICCAI 2027. We plan to post this version on arXiv before January 2027.
 <!-- editor:section id="tiger-section-model" kind="standard" hidden="false" -->
 ## From a text description to 3D regions
 <!-- editor:block id="tiger-purpose" type="paragraph" hidden="false" -->
@@ -50,7 +50,7 @@ From top to bottom: VoxTell, nnU-Net, MEDPSeg and ULS. Pink marks ground truth, 
 <!-- editor:section id="tiger-section-localisation" kind="standard" hidden="false" -->
 ## Lesion coverage and CT volume
 <!-- editor:block id="tiger-coverage" type="paragraph" hidden="false" align="justify" -->
-I evaluated TIGER’s ability to localise 13 categories of pulmonary lesions on the ReXGroundingCT validation set. At decoder layer 16, the predicted regions achieved 92.2% mean coverage of target lesion voxels across findings, while retaining 5.68% of the CT volume on average. Across decoder layers, the predicted regions generally became more compact while covering a larger fraction of the target lesions.
+I evaluated TIGER’s ability to localise 13 categories of pulmonary lesions on the ReXGroundingCT validation set. At layer 16 of the Transformer decoder (the earlier version had only 8 layers), the predicted regions achieved 92.2% mean coverage of target lesion voxels across findings, while retaining 5.68% of the CT volume on average. Across decoder layers, the predicted regions generally became more compact while covering a larger fraction of the target lesions.
 <!-- editor:block id="tiger-layer-refinement" type="image" hidden="false" -->
 ![Coverage, volume retention and box statistics across 16 decoder layers, with CT examples at layers 1, 8 and 16.](./images/layer-refinement.png)
 (a) Mean coverage per finding (blue, left axis) and CT volume retained (pink, right axis). (b) Coverage versus CT volume retained, with curves coloured by layer. (c) Coverage, volume retention and box statistics for all 16 layers. (d) Blue boxes and outlines show the predicted ROIs at layers 1, 8 and 16. Pink marks the ground truth.
@@ -69,7 +69,7 @@ For 89 findings that specified a side, switching left and right reduced coverage
 <!-- editor:block id="tiger-filter" type="paragraph" hidden="false" -->
 **Filter an existing mask.** For ULS predictions on 132 nodule or mass findings, TIGER removed 88.61% of false-positive voxels and 9.02% of true-positive voxels. Dice rose from 6.93% to 31.20%, a gain of **24.27 percentage points**. 
 <!-- editor:block id="tiger-inference" type="paragraph" hidden="false" -->
-**Run segmentation inside the ROI.** On 200 CT scans, nnU-Net achieved 19.52% Dice with whole-volume inference, 27.50% after filtering those predictions and 32.94% when inference ran inside the predicted regions. Restricting inference reduced runtime from 10 h 05 min to 1 h 54 min.
+**Run segmentation inside the ROI.** With the revised training procedure, nnU-Net achieved a whole-volume baseline Dice score of **0.1952** (up from **0.12** with the official nnU-Net training configuration). On 200 CT scans, Dice increased from 19.52% to 27.50% after filtering the whole-volume predictions and to 32.94% when inference ran inside the predicted regions. Restricting inference reduced runtime from 10 h 05 min to 1 h 54 min.
 <!-- editor:block id="tiger-runtime" type="paragraph" hidden="false" -->
 Across the models evaluated, ROI-restricted segmentation ran **3.76× to 39.61×** faster than full-volume segmentation. For TAGS, runtime fell from 221 h 50 min to 5 h 36 min and Dice changed from 50.11% to 48.51%. Generating the ROIs took an additional 10 min 23 s for 200 scans on one NVIDIA A100.
 <!-- editor:block id="tiger-prompts" type="paragraph" hidden="false" -->
@@ -77,4 +77,4 @@ Across the models evaluated, ROI-restricted segmentation ran **3.76× to 39.61×
 <!-- editor:section id="tiger-section-challenge" kind="standard" hidden="false" -->
 ## ReXGroundingCT submissions
 <!-- editor:block id="tiger-submissions" type="paragraph" hidden="false" -->
-I combined TIGER separately with nnU-Net and TAGS and submitted the predictions from both combinations to the official ReXGroundingCT leaderboard.
+I submitted predictions to the [official ReXGroundingCT leaderboard](https://rexrank.ai/ReXGroundingCT/) under two names: **TIGER (TA)** for TIGER with nnU-Net and **TIGER (TA2)** for TIGER with TAGS. For both submissions, restricting inference to the ROIs predicted by TIGER reduced inference time while closely matching the segmentation performance of each model run alone on the full CT volume.
