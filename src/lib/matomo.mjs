@@ -30,7 +30,7 @@ export function trackPageViews(win, config) {
     const queue = win._paq = win._paq || [];
     if (!configured) {
       queue.push(['setTrackerUrl', base + 'matomo.php']);
-      queue.push(['setSiteId', '1']);
+      queue.push(['setSiteId', '13']);
       queue.push(['disableCookies']);
       queue.push(['setReferrerUrl', '']);
       queue.push(['setLinkTrackingTimer', 0]);
